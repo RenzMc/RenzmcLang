@@ -8,26 +8,43 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    # Python 3.8/3.9 are no longer available on ubuntu-latest (24.04+/26.04),
+    # so older interpreters are pinned to ubuntu-22.04 where setup-python can
+    # still provide them. fail-fast is disabled so one unsupported interpreter
+    # does not cancel every other job.
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11"]
+        include:
+          - python-version: "3.8"
+            os: ubuntu-22.04
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.10"
+            os: ubuntu-latest
+          - python-version: "3.11"
+            os: ubuntu-latest
+          - python-version: "3.12"
+            os: ubuntu-latest
+
+    runs-on: ${{ matrix.os }}
+    name: lint (${{ matrix.python-version }})
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Cache pip packages
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          key: ${{ runner.os }}-${{ matrix.python-version }}-pip-${{ hashFiles('**/requirements.txt') }}
           restore-keys: |
-            ${{ runner.os }}-pip-
+            ${{ runner.os }}-${{ matrix.python-version }}-pip-
 
       - name: Install dependencies & linters
         run: |
@@ -35,31 +52,30 @@ jobs:
           pip install -r requirements.txt
           pip install black isort flake8 pylint
 
+      # Style checks are advisory: they report problems in the job log but do
+      # not fail the build, because the repository still carries pre-existing
+      # formatting debt. Flip continue-on-error to false once the tree is clean.
       - name: Run Black (Check Only)
-        run: |
-          black --check --diff renzmc/ || true
+        run: black --check --diff renzmc/
         continue-on-error: true
 
       - name: Run isort (Check Only)
-        run: |
-          isort --check-only --diff renzmc/ || true
+        run: isort --check-only --diff renzmc/
         continue-on-error: true
 
       - name: Run Flake8
-        run: |
-          flake8 renzmc/ --count --statistics || true
+        run: flake8 renzmc/ --count --max-line-length=100 --statistics
         continue-on-error: true
 
       - name: Run Pylint
-        run: |
-          pylint renzmc/ --exit-zero --output-format=colorized
+        run: pylint renzmc/ --exit-zero --output-format=colorized
         continue-on-error: true
 
       - name: Generate Lint Summary
         if: always()
         run: |
-          echo "## Lint Report for Python ${{ matrix.python-version }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Flake8 Summary" >> $GITHUB_STEP_SUMMARY
-          flake8 renzmc/ --count --statistics >> $GITHUB_STEP_SUMMARY || true
-          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## Lint Report for Python ${{ matrix.python-version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Flake8 Summary" >> "$GITHUB_STEP_SUMMARY"
+          flake8 renzmc/ --count --max-line-length=100 --statistics >> "$GITHUB_STEP_SUMMARY" || true
+          echo "" >> "$GITHUB_STEP_SUMMARY"

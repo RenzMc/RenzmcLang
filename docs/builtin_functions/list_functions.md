@@ -1,297 +1,182 @@
-# Fungsi List Built-in (Terverifikasi)
+# Fungsi List
 
-🚨 **PENTING:** Hanya fungsi yang TERVERIFIKASI bekerja yang ditampilkan di sini.
+Fungsi bawaan untuk memanipulasi list. Semua fungsi ini **selalu tersedia** tanpa `impor`.
+
+> **Penting:** Sebagian besar fungsi list memodifikasi list **secara langsung** (*in-place*) dan mengembalikan `None`. Pengecualian yang jelas ditandai pada tabel.
 
 ---
 
-## Fungsi List Dasar ✅
+## Ringkasan Fungsi
 
-### panjang()
+| Fungsi | Deskripsi | In-place? |
+|--------|-----------|-----------|
+| `tambah(list, item)` | Tambah item di akhir (append) | Ya |
+| `extend(list, iterable)` | Tambah banyak item di akhir | Ya |
+| `masukkan(list, index, item)` | Sisipkan item pada posisi | Ya |
+| `hapus(list, item)` | Hapus kemunculan pertama item | Ya |
+| `hapus_pada(list, index)` | Hapus item pada indeks | Ya |
+| `urutkan(list)` | Urutkan naik | Ya |
+| `balikkan(list)` | Balik urutan | Ya |
+| `hitung(list, item)` | Hitung kemunculan item | Tidak |
+| `indeks(list, item)` | Indeks pertama item | Tidak |
+| `salin(obj)` | Salinan dangkal | Tidak |
+| `salin_dalam(obj)` | Salinan dalam (deep copy) | Tidak |
 
-Menghitung jumlah elemen dalam list.
+---
 
-**Sintaks:**
-```python
-panjang(list)
-```
+## tambah (append)
 
-**Parameter:**
-- `list` (list): List yang akan dihitung panjangnya
-
-**Mengembalikan:**
-- Integer: Jumlah elemen dalam list
-
-**Contoh:**
-```python
-angka it [1, 2, 3, 4, 5]
-hasil it panjang(angka)
-tampilkan hasil  // Output: 5
-```
-
-### tambah()
-
-Menambahkan elemen ke akhir list.
-
-**Sintaks:**
-```python
-tambah(list, elemen)
-```
-
-**Parameter:**
-- `list` (list): List yang akan ditambahkan elemennya
-- `elemen` (apa saja): Elemen yang akan ditambahkan
-
-**Contoh:**
-```python
-buah it ["apel", "jeruk"]
+```rmc
+buah itu ["apel", "jeruk"]
 tambah(buah, "mangga")
-tampilkan buah  // Output: ["apel", "jeruk", "mangga"]
-```
-
-### hapus()
-
-Menghapus elemen pertama yang ditemukan dalam list.
-
-**Sintaks:**
-```python
-hapus(list, elemen)
-```
-
-**Parameter:**
-- `list` (list): List yang akan dihapus elemennya
-- `elemen` (apa saja): Elemen yang akan dihapus
-
-**Contoh:**
-```python
-angka it [1, 2, 3, 4, 3]
-hapus(angka, 3)
-tampilkan angka  // Output: [1, 2, 4, 3]
-```
-
-### urutkan()
-
-Mengurutkan elemen dalam list.
-
-**Sintaks:**
-```python
-urutkan(list, descending)
-```
-
-**Parameter:**
-- `list` (list): List yang akan diurutkan
-- `descending` (boolean): `salah` untuk ascending, `benar` untuk descending
-
-**Contoh:**
-```python
-angka it [3, 1, 4, 1, 5]
-urutkan(angka, salah)  // Ascending
-tampilkan angka  // Output: [1, 1, 3, 4, 5]
-
-urutkan(angka, benar)   // Descending  
-tampilkan angka  // Output: [5, 4, 3, 1, 1]
+tampilkan buah   # ['apel', 'jeruk', 'mangga']
 ```
 
 ---
 
-## Operasi List Dasar ✅
+## extend
 
-### Akses Elemen
+Menambahkan seluruh elemen dari iterable lain ke akhir list.
 
-**Sintaks:**
-```python
-elemen it list[index]
+```rmc
+a itu [1, 2, 3]
+extend(a, [4, 5])
+tampilkan a   # [1, 2, 3, 4, 5]
 ```
 
-**Contoh:**
-```python
-buah it ["apel", "jeruk", "mangga"]
-pertama it buah[0]      // Output: "apel"
-terakhir it buah[-1]     // Output: "mangga"
-```
+> Catatan: `gabung_daftar` **tidak tersedia** di interpreter walaupun namanya ada di kode sumber lama. Gunakan `extend` untuk menambah banyak item sekaligus, atau panggil `tambah` berulang kali untuk satu item.
 
-### List Slicing
+---
 
-**Sintaks:**
-```python
-bagian it list[start:end]
-```
+## masukkan (insert)
 
-**Contoh:**
-```python
-angka it [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Menyisipkan item pada indeks tertentu; elemen setelahnya bergeser.
 
-// Basic slicing
-potong1 it angka[2:5]    // Output: [2, 3, 4]
-potong2 it angka[:5]     // Output: [0, 1, 2, 3, 4]
-potong3 it angka[5:]     // Output: [5, 6, 7, 8, 9]
-potong4 it angka[-3:]    // Output: [7, 8, 9]
-```
+```rmc
+a itu [1, 2, 3]
+masukkan(a, 0, 99)
+tampilkan a   # [99, 1, 2, 3]
 
-### Pembuatan List
-
-**Sintaks:**
-```python
-list_kosong it []
-list_dengan_nilai it [item1, item2, item3]
-```
-
-**Contoh:**
-```python
-kosong it []                          // Output: []
-angka it [1, 2, 3, 4, 5]              // Output: [1, 2, 3, 4, 5]
-campuran it [1, "dua", 3.0, benar]    // Output: [1, "dua", 3.0, benar]
+masukkan(a, 2, 50)
+tampilkan a   # [99, 1, 50, 2, 3]
 ```
 
 ---
 
-## Operasi Aritmatika ✅
+## hapus (remove)
 
-### Penggabungan List
+Menghapus **kemunculan pertama** dari item tertentu. Jika tidak ditemukan akan error.
 
-**Sintaks:**
-```python
-hasil it list1 + list2
-```
-
-**Contoh:**
-```python
-list1 it [1, 2, 3]
-list2 it [4, 5, 6]
-gabung it list1 + list2
-tampilkan gabung  // Output: [1, 2, 3, 4, 5, 6]
-```
-
-### Pengulangan List
-
-**Sintaks:**
-```python
-hasil it list * angka
-```
-
-**Contoh:**
-```python
-dasar it [1, 2]
-ulang it dasar * 3
-tampilkan ulang  // Output: [1, 2, 1, 2, 1, 2]
+```rmc
+a itu [1, 2, 3, 2]
+hapus(a, 2)
+tampilkan a   # [1, 3, 2]
 ```
 
 ---
 
-## Iteration ✅
+## hapus_pada (pop)
 
-### For Each Loop
+Menghapus item berdasarkan **indeks**.
 
-**Sintaks:**
-```python
-untuk setiap item dari list
-    // operasi dengan item
-selesai
-```
-
-**Contoh:**
-```python
-buah it ["apel", "jeruk", "mangga"]
-untuk setiap item dari buah
-    tampilkan item
-selesai
-// Output:
-// apel
-// jeruk
-// mangga
+```rmc
+a itu [10, 20, 30]
+hapus_pada(a, 1)
+tampilkan a   # [10, 30]
 ```
 
 ---
 
-## 🚫 Fungsi yang TIDAK DIDUKUNG
+## urutkan (sort)
 
-Fungsi-fungsi berikut TIDAK bekerja di RenzMcLang:
+Mengurutkan list secara menaik. Parameter opsional `terbalik=benar` untuk urutan menurun.
 
-- ❌ `append()` - Gunakan `tambah(list, item)`
-- ❌ `remove()` - Gunakan `hapus(list, item)`
-- ❌ `sort()` - Gunakan `urutkan(list, descending)`
-- ❌ `pop()` - Gunakan Python integration
-- ❌ `clear()` - Gunakan Python integration
-- ❌ `copy()` - Gunakan Python integration
-- ❌ `count()` - Gunakan Python integration
-- ❌ `extend()` - Gunakan Python integration
-- ❌ `index()` - Gunakan Python integration
-- ❌ `insert()` - Gunakan Python integration
-- ❌ `reverse()` - Gunakan Python integration
-- ❌ List comprehensions - Tidak didukung
-- ❌ Method chaining - Tidak didukung
+```rmc
+x itu [3, 1, 2]
+urutkan(x)
+tampilkan x   # [1, 2, 3]
+
+y itu [3, 1, 2]
+urutkan(y, terbalik=benar)
+tampilkan y   # [3, 2, 1]
+```
+
+> Untuk mendapatkan **list baru** tanpa mengubah aslinya, gunakan `terurut(list)` — lihat [iteration_functions.md](iteration_functions.md).
 
 ---
 
-## Alternatif: Python Integration
+## balikkan (reverse)
 
-Untuk fungsi list yang lebih kompleks, gunakan integrasi Python:
+Membalik urutan list secara in-place.
 
-```python
-// Import list operations dari Python
-impor_python "copy"
-
-// Gunakan fungsi Python
-data it [1, 2, 3]
-salinan it panggil_python copy.deepcopy(data)
-tampilkan salinan
-
-// Atau evaluasi ekspresi Python langsung
-hasil it evaluasi_python("[1, 2, 3] + [4, 5, 6]")
-tampilkan hasil  // Output: [1, 2, 3, 4, 5, 6]
+```rmc
+a itu [1, 2, 3]
+balikkan(a)
+tampilkan a   # [3, 2, 1]
 ```
 
 ---
 
-## Best Practices
+## hitung (count)
 
-### 1. Gunakan function-style untuk built-in functions
-```python
-// ✅ Benar
-tambah(list, item)
-hapus(list, item)
-urutkan(list, salah)
+Menghitung berapa kali sebuah item muncul.
 
-// ❌ Salah - method tidak didukung
-list.tambah(item)
-list.hapus(item)
-list.urutkan()
+```rmc
+tampilkan hitung([1, 2, 2, 3, 2], 2)   # 3
 ```
 
-### 2. Iterasi yang benar
-```python
-// ✅ Benar
-untuk setiap item dari daftar
-    tampilkan item
+---
+
+## indeks (index)
+
+Mengembalikan indeks pertama sebuah item. Error jika tidak ditemukan.
+
+```rmc
+tampilkan indeks([10, 20, 30], 20)   # 1
+```
+
+---
+
+## salin dan salin_dalam
+
+`salin` membuat salinan **dangkal** (nested list masih berbagi referensi). `salin_dalam` membuat salinan **penuh**.
+
+```rmc
+asli itu [1, 2, 3]
+salinan itu salin(asli)
+tambah(salinan, 4)
+tampilkan asli     # [1, 2, 3]
+tampilkan salinan  # [1, 2, 3, 4]
+
+nested itu [[1], [2]]
+salinan_dalam itu salin_dalam(nested)
+tambah(nested[0], 99)
+tampilkan salinan_dalam    # [[1], [2]]  (tidak terpengaruh)
+```
+
+---
+
+## Contoh: Mengelola Daftar Belanja
+
+```rmc
+belanja itu []
+
+tambah(belanja, "beras")
+tambah(belanja, "telur")
+tambah(belanja, "minyak")
+
+jika hitung(belanja, "telur") > 0
+    tampilkan "Telur sudah ada di daftar"
 selesai
 
-// ❌ Salah - comprehension tidak didukung
-hasil it [item * 2 untuk setiap item dari daftar]
-```
-
-### 3. Slicing yang aman
-```python
-// ✅ Benar
-potong it list[1:5]
-
-// ❌ Salah - tidak ada error checking otomatis
-// Pastikan index valid
+urutkan(belanja)
+tampilkan belanja   # ['beras', 'minyak', 'telur']
 ```
 
 ---
 
-## Troubleshooting
+## Lihat Juga
 
-### Error Umum:
-1. **"Token tidak dikenal" dengan method-style**
-   - Gunakan function-style: `tambah(list, item)` bukan `list.tambah(item)`
-
-2. **"Index out of range"**
-   - Pastikan index valid saat mengakses elemen
-   - Gunakan `panjang(list)` untuk cek batas
-
-3. **"Variabel tidak terdefinisi"**
-   - Pastikan nama fungsi benar (lihat daftar di atas)
-
----
-
-*Untuk informasi lebih lanjut, lihat [Iteration Functions](iteration_functions.md) dan [Python Integration](python_integration.md)*
+- [iteration_functions.md](iteration_functions.md) — `terurut`, `terbalik`, `map_func`, dll.
+- [dict_functions.md](dict_functions.md) — fungsi kamus
+- [type-system.md](../type-system.md) — mutabilitas list

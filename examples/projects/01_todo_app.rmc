@@ -84,7 +84,7 @@ buat fungsi tampilkan_statistik
     tampilkan f"Total Todo      : {total}"
     tampilkan f"Selesai         : {selesai_count}"
     tampilkan f"Belum Selesai   : {belum_selesai}"
-    tampilkan f"Progress        : {bulat(persentase)}%"
+    tampilkan f"Progress        : {round(persentase)}%"
 selesai
 
 // ============================================

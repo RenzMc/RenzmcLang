@@ -154,9 +154,13 @@ class ExecutionHelpersMixin:
             for param_name, value in param_values.items():
                 self.set_variable(param_name, value, is_local=True)
             self.return_value = None
+            self.return_flag = False
             for stmt in body:
                 self.visit(stmt)
-                if hasattr(self, "return_flag") and self.return_flag:
+                # `hasil`/`kembalikan` sets return_value; stop executing the rest
+                # of the body. Without this check, code after a return statement
+                # keeps running (which breaks recursion base cases).
+                if self.return_value is not None or self.return_flag:
                     break
                 if (
                     hasattr(self, "break_flag")
@@ -231,6 +235,8 @@ class ExecutionHelpersMixin:
 
             return return_value
         finally:
+            # Clear the return signal so it does not leak into the caller.
+            self.return_flag = False
             # Always decrement recursion depth counter
             if hasattr(self, "_recursion_depth") and name in self._recursion_depth:
                 self._recursion_depth[name] -= 1

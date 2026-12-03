@@ -124,6 +124,60 @@ class ControlFlowVisitorsMixin:
     def visit_Continue(self, node):
         self.continue_flag = True
 
+    def _resolve_exception_types(self, name):
+        """Map a `tangkap` type name to the exception classes it matches.
+
+        RenzMcLang raises its own error classes (e.g. DivisionByZeroError),
+        while builtin/library errors are plain Python exceptions that get
+        wrapped in RuntimeError. We accept both the RenzMcLang names and the
+        familiar Python names so `tangkap ValueError` behaves as expected.
+        """
+        from renzmc.core import error as rmc_error
+
+        aliases = {
+            "Error": (rmc_error.RenzmcError,),
+            "Exception": (Exception,),
+            "RenzmcError": (rmc_error.RenzmcError,),
+            "ValueError": (rmc_error.RenzmcValueError, ValueError),
+            "RenzmcValueError": (rmc_error.RenzmcValueError,),
+            "TypeError": (rmc_error.RenzmcTypeError, TypeError),
+            "RenzmcTypeError": (rmc_error.RenzmcTypeError,),
+            "NameError": (rmc_error.RenzmcNameError, NameError),
+            "RenzmcNameError": (rmc_error.RenzmcNameError,),
+            "ImportError": (rmc_error.RenzmcImportError, ImportError),
+            "RenzmcImportError": (rmc_error.RenzmcImportError,),
+            "AttributeError": (rmc_error.RenzmcAttributeError, AttributeError),
+            "RenzmcAttributeError": (rmc_error.RenzmcAttributeError,),
+            "IndexError": (rmc_error.RenzmcIndexError, IndexError),
+            "RenzmcIndexError": (rmc_error.RenzmcIndexError,),
+            "KeyError": (rmc_error.RenzmcKeyError, KeyError),
+            "RenzmcKeyError": (rmc_error.RenzmcKeyError,),
+            # A "runtime error" in RenzMcLang covers any RenzmcError plus
+            # plain Python RuntimeErrors raised by the visitor layer.
+            "RuntimeError": (rmc_error.RenzmcRuntimeError, rmc_error.RenzmcError, RuntimeError),
+            "RenzmcRuntimeError": (rmc_error.RenzmcRuntimeError,),
+            "ZeroDivisionError": (rmc_error.DivisionByZeroError, ZeroDivisionError),
+            "DivisionByZeroError": (rmc_error.DivisionByZeroError,),
+            "FileError": (rmc_error.FileError, OSError),
+            "SyntaxError": (rmc_error.RenzmcSyntaxError, SyntaxError),
+            "ParserError": (rmc_error.ParserError,),
+            "LexerError": (rmc_error.LexerError,),
+            "TypeHintError": (rmc_error.TypeHintError,),
+            "PythonIntegrationError": (rmc_error.PythonIntegrationError,),
+            "AsyncError": (rmc_error.AsyncError,),
+        }
+        if name in aliases:
+            return aliases[name]
+        try:
+            resolved = eval(name)
+            if isinstance(resolved, type):
+                return (resolved,)
+        except Exception:
+            pass
+        # Unknown name: catch everything rather than silently letting the
+        # error escape (previous behaviour).
+        return (Exception,)
+
     def visit_TryCatch(self, node):
         try:
             return self.visit_Block(Block(node.try_block))
@@ -133,12 +187,20 @@ class ControlFlowVisitorsMixin:
                 if exception_type is None:
                     should_catch = True
                 else:
-                    try:
-                        exc_type = eval(exception_type)
-                        if isinstance(exc_type, type):
-                            should_catch = isinstance(e, exc_type)
-                    except Exception:
-                        should_catch = True
+                    exc_types = self._resolve_exception_types(exception_type)
+                    should_catch = isinstance(e, exc_types)
+                    # Builtin/library errors are wrapped in RuntimeError to add
+                    # a RenzMcLang message. Walk the cause chain so the
+                    # original error type still matches.
+                    if not should_catch:
+                        cause = e.__cause__ or e.__context__
+                        depth = 0
+                        while cause is not None and depth < 50:
+                            if isinstance(cause, exc_types):
+                                should_catch = True
+                                break
+                            cause = cause.__cause__ or cause.__context__
+                            depth += 1
 
                 if should_catch:
                     if var_name:

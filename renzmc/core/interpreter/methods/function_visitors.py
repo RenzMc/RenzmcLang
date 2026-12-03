@@ -221,6 +221,9 @@ class FunctionVisitorsMixin:
             self.return_value = self.visit(node.expr)
         else:
             self.return_value = None
+        # Signal to the enclosing function body that execution must stop,
+        # even when the returned value is None (`hasil` without a value).
+        self.return_flag = True
         return self.return_value
 
     def visit_Lambda(self, node):

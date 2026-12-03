@@ -1,578 +1,328 @@
-# Modul HTTP
+# Modul `http` — Klien HTTP
 
-Modul HTTP menyediakan fungsi-fungsi untuk melakukan HTTP requests, mengikuti standar requests library dengan nama fungsi dalam Bahasa Indonesia.
+Modul `http` membuat permintaan HTTP (GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS) dan mengembalikan objek respons yang mudah dibaca. Modul ini dibangun di atas `urllib` Python, tetapi membungkusnya dengan API yang mirip pustaka `requests`: satu objek respons dengan `status_code`, `headers`, `text`, dan `json()`.
+
+Modul ini menyediakan dua set nama: nama Inggris (`get`, `post`, `put`, `delete`, `patch`, `head`, `options`) dan alias Indonesia (`ambil`, `kirim`, `perbarui`, `hapus`, `tambal`, `kepala`, `opsi`).
+
+> ⚠️ **Dua jebakan penting sebelum mulai:**
+>
+> 1. **`get`, `post`, `put`, dan `delete` adalah keyword bahasa.** Kamu **tidak bisa** menulis `dari renzmc.library.http impor get`. Gunakan alias modul (`impor renzmc.library.http sebagai ht` lalu `ht.get(...)`) atau impor alias Indonesia (`ambil`, `kirim`, `perbarui`, `hapus`).
+> 2. **Argumen keyword tidak diteruskan ke fungsi pustaka Python.** `ht.get(url, params={...})` akan **mengabaikan** `params` tanpa pesan error. Semua argumen harus diberikan **secara posisional** sesuai urutan di bawah.
 
 ## Impor
 
-```python
-dari http impor get, post, put, delete, patch
-// atau impor semua
-dari http impor *
-// atau gunakan alias Indonesia
-dari http impor ambil, kirim, perbarui, hapus
+Cara yang paling aman adalah memberi alias pada modul, karena itu membebaskan semua nama fungsi:
+
+```renzmc
+impor renzmc.library.http sebagai ht
+
+r itu ht.get("https://contoh.com/data")
+tampilkan r.status_code
 ```
 
-## Fungsi HTTP Utama
+Alternatifnya, impor nama-nama yang bukan keyword (alias Indonesia, `patch`, `head`, `options`):
 
-### get() / ambil()
+```renzmc
+dari renzmc.library.http impor ambil, kirim, perbarui, hapus, tambal, kepala, opsi
 
-Melakukan HTTP GET request untuk mengambil data.
-
-**Sintaks:**
-```python
-get(url, params, headers, timeout)
-ambil(url, params, headers, timeout)
+r itu ambil("https://contoh.com/data")
 ```
 
-**Parameter:**
-- `url` (string): URL untuk request
-- `params` (dict, opsional): Query parameters
-- `headers` (dict, opsional): Additional headers
-- `timeout` (integer, opsional): Request timeout dalam detik (default: 30)
+`dari renzmc.library.http impor *` juga bekerja dan mengikat alias Indonesia, tetapi tidak mengikat `get`/`post`/`put`/`delete` karena nama-nama itu keyword.
 
-**Mengembalikan:**
-- HTTPResponse object: Response dari server
+## Urutan Argumen (posisional)
 
-**Contoh:**
-```python
-dari http import get
+Karena keyword argument diabaikan, hafalkan urutan posisional berikut. Argumen opsional yang ingin dilewati diisi `kosong`.
 
-// GET sederhana
-response itu get("https://api.example.com/users")
-tampilkan f"Status: {response.status_code}"
-tampilkan f"Data: {response.text}"
+| Fungsi | Urutan argumen |
+|---|---|
+| `get(url, params, headers, timeout)` | query params → header → timeout |
+| `post(url, data, json, headers, timeout)` | form data → JSON body → header → timeout |
+| `put(url, data, json, headers, timeout)` | sama seperti `post` |
+| `patch(url, data, json, headers, timeout)` | sama seperti `post` |
+| `delete(url, headers, timeout)` | header → timeout |
+| `head(url, headers, timeout)` | header → timeout |
+| `options(url, headers, timeout)` | header → timeout |
 
-// GET dengan parameters
-response itu get("https://api.example.com/users", params={
-    "page": 1,
-    "limit": 10
-})
-data itu response.json()
-tampilkan data
+Contoh memakai argumen posisional:
 
-// GET dengan headers kustom
-response itu get("https://api.example.com/data", headers={
-    "Authorization": "Bearer token123",
-    "Accept": "application/json"
-})
+```renzmc
+impor renzmc.library.http sebagai ht
+
+// GET dengan query string
+r itu ht.get("https://contoh.com/cari", {"q": "renzmc", "halaman": 2})
+tampilkan r.url   // https://contoh.com/cari?q=renzmc&halaman=2
+
+// POST form (application/x-www-form-urlencoded)
+f itu ht.post("https://contoh.com/login", {"user": "budi", "sandi": "rahasia"})
+
+// POST JSON (application/json)
+j itu ht.post("https://contoh.com/users", kosong, {"nama": "Budi", "umur": 25})
+
+// GET dengan header kustom dan timeout 5 detik
+h itu ht.get("https://contoh.com/rahasia", kosong, {"Authorization": "Bearer token123"}, 5)
 ```
 
----
+## Objek Respons: `HTTPResponse`
 
-### post() / kirim()
-
-Melakukan HTTP POST request untuk mengirim data.
-
-**Sintaks:**
-```python
-post(url, data, json, headers, timeout)
-kirim(url, data, json, headers, timeout)
-```
-
-**Parameter:**
-- `url` (string): URL untuk request
-- `data` (string/bytes/dict, opsional): Data untuk POST (form data)
-- `json` (dict, opsional): JSON data untuk POST
-- `headers` (dict, opsional): Additional headers
-- `timeout` (integer, opsional): Request timeout dalam detik (default: 30)
-
-**Mengembalikan:**
-- HTTPResponse object: Response dari server
-
-**Contoh:**
-```python
-dari http import post
-
-// POST dengan JSON data
-response itu post("https://api.example.com/users", json={
-    "nama": "Budi Santoso",
-    "email": "budi@example.com",
-    "umur": 25
-})
-user_baru itu response.json()
-tampilkan f"User dibuat: {user_baru}"
-
-// POST dengan form data
-response itu post("https://api.example.com/login", data={
-    "username": "budi",
-    "password": "secret123"
-})
-tampilkan f"Login status: {response.status_code}"
-
-// POST dengan raw data
-response itu post("https://api.example.com/webhook", 
-    data='{"event": "user_created", "user_id": 123}',
-    headers={"Content-Type": "application/json"}
-)
-```
-
----
-
-### put() / perbarui()
-
-Melakukan HTTP PUT request untuk memperbarui data.
-
-**Sintaks:**
-```python
-put(url, data, json, headers, timeout)
-perbarui(url, data, json, headers, timeout)
-```
-
-**Parameter:**
-- `url` (string): URL untuk request
-- `data` (string/bytes/dict, opsional): Data untuk PUT
-- `json` (dict, opsional): JSON data untuk PUT
-- `headers` (dict, opsional): Additional headers
-- `timeout` (integer, opsional): Request timeout dalam detik (default: 30)
-
-**Contoh:**
-```python
-dari http import put
-
-// PUT dengan JSON data
-response itu put("https://api.example.com/users/123", json={
-    "nama": "Budi Updated",
-    "email": "budi.updated@example.com"
-})
-user_updated itu response.json()
-tampilkan f"User diperbarui: {user_updated}"
-
-// PUT dengan form data
-response itu put("https://api.example.com/profile/123", data={
-    "nama_lengkap": "Budi Santoso",
-    "bio": "Software Developer"
-})
-```
-
----
-
-### delete() / hapus()
-
-Melakukan HTTP DELETE request untuk menghapus data.
-
-**Sintaks:**
-```python
-delete(url, headers, timeout)
-hapus(url, headers, timeout)
-```
-
-**Parameter:**
-- `url` (string): URL untuk request
-- `headers` (dict, opsional): Additional headers
-- `timeout` (integer, opsional): Request timeout dalam detik (default: 30)
-
-**Contoh:**
-```python
-dari http import delete
-
-// DELETE user
-response itu delete("https://api.example.com/users/123")
-tampilkan f"Delete status: {response.status_code}"
-
-// DELETE dengan headers
-response itu delete("https://api.example.com/posts/456", headers={
-    "Authorization": "Bearer token123"
-})
-```
-
----
-
-### patch() / tambal()
-
-Melakukan HTTP PATCH request untuk memperbarui sebagian data.
-
-**Sintaks:**
-```python
-patch(url, data, json, headers, timeout)
-tambal(url, data, json, headers, timeout)
-```
-
-**Contoh:**
-```python
-dari http import patch
-
-// PATCH dengan JSON data
-response itu patch("https://api.example.com/users/123", json={
-    "status": "active"
-})
-user_patched itu response.json()
-tampilkan f"User dipatch: {user_patched}"
-```
-
----
-
-### head() / kepala()
-
-Melakukan HTTP HEAD request untuk mengambil headers saja.
-
-**Sintaks:**
-```python
-head(url, headers, timeout)
-kepala(url, headers, timeout)
-```
-
-**Contoh:**
-```python
-dari http import head
-
-// HEAD request
-response itu head("https://api.example.com/users/123")
-tampilkan f"Headers: {response.headers}"
-tampilkan f"Status: {response.status_code}"
-```
-
----
-
-### options() / opsi()
-
-Melakukan HTTP OPTIONS request untuk mengecek available methods.
-
-**Sintaks:**
-```python
-options(url, headers, timeout)
-opsi(url, headers, timeout)
-```
-
-**Contoh:**
-```python
-dari http import options
-
-// OPTIONS request
-response itu options("https://api.example.com/users")
-tampilkan f"Allowed methods: {response.headers.get('Allow', 'Unknown')}"
-```
-
-## Kelas HTTPResponse
+Semua fungsi mengembalikan objek `HTTPResponse` (alias `respon`). Sebagian anggotanya adalah **properti** (diakses tanpa tanda kurung) dan sebagian adalah **metode** (dipanggil dengan `()`).
 
 ### Properti
 
-- `url` (string): URL dari response
-- `status_code` (integer): HTTP status code
-- `headers` (dict): Response headers
-- `text` (string): Response body sebagai string
+| Properti | Tipe | Keterangan |
+|---|---|---|
+| `url` | string | URL akhir setelah redirect |
+| `status_code` | angka | Kode status HTTP, mis. `200`, `404` |
+| `headers` | dict | Header respons |
 
 ### Metode
 
-- `json()`: Parse response body sebagai JSON
-- `content()`: Response body sebagai bytes
-- `ok()`: Cek apakah request berhasil (status 200-299)
-- `raise_for_status()`: Raise exception jika error
+| Metode | Hasil | Keterangan |
+|---|---|---|
+| `text` (properti) | string | Body respons sebagai teks UTF-8 |
+| `json()` | dict/list | Mengurai body sebagai JSON |
+| `content()` | bytes | Body mentah sebagai bytes |
+| `ok()` | boolean | `benar` bila status 200–299 |
+| `raise_for_status()` | — | Melempar error bila status bukan 2xx |
 
-**Contoh Penggunaan:**
-```python
-dari http import get
+> Perhatikan: `text` adalah **properti**, jadi tulis `r.text`, bukan `r.text()`. Sebaliknya `json()`, `content()`, `ok()`, dan `raise_for_status()` adalah metode dan wajib memakai tanda kurung.
 
-response itu get("https://api.example.com/users")
+```renzmc
+impor renzmc.library.http sebagai ht
 
-// Cek status
-jika response.ok()
-    tampilkan "Request berhasil!"
-    
-    // Ambil data sebagai JSON
-    data itu response.json()
-    tampilkan f"Jumlah users: {panjang(data)}"
-    
-    // Tampilkan headers
-    tampilkan f"Content-Type: {response.headers['Content-Type']}"
-    
-    // Ambil raw content
-    raw_content itu response.content()
-    tampilkan f"Content length: {panjang(raw_content)}"
-lainnya
-    tampilkan f"Error: {response.status_code}"
-    response.raise_for_status()  // Akan raise exception
+r itu ht.get("https://api.contoh.com/users/1")
+
+tampilkan r.status_code        // 200
+tampilkan r.ok()               // benar
+tampilkan r.url                // https://api.contoh.com/users/1
+tampilkan r.headers["Content-Type"]
+
+data itu r.json()
+tampilkan data["nama"]
+
+mentah itu r.content()         // bytes
+tampilkan panjang(mentah)
+```
+
+## Penanganan Error
+
+Ada dua jenis kegagalan, dan keduanya diperlakukan berbeda.
+
+**Status 4xx/5xx tidak melempar exception.** Modul menangkap `HTTPError` dari `urllib` dan mengembalikannya sebagai objek respons biasa. Jadi kamu memeriksa `status_code` atau `ok()`, dan body error tetap bisa dibaca.
+
+```renzmc
+impor renzmc.library.http sebagai ht
+
+r itu ht.get("https://contoh.com/tidak-ada")
+tampilkan r.status_code   // 404
+tampilkan r.ok()          // salah
+tampilkan r.text          // halaman/JSON error dari server
+```
+
+**Kegagalan jaringan melempar `HTTPError`.** DNS gagal, koneksi ditolak, atau timeout akan melempar exception yang bisa ditangkap dengan `coba`/`tangkap`.
+
+```renzmc
+impor renzmc.library.http sebagai ht
+
+coba
+    r itu ht.get("https://alamat-yang-tidak-ada.invalid", kosong, kosong, 5)
+    tampilkan r.status_code
+tangkap sebagai e
+    tampilkan "Permintaan gagal: " + ke_teks(e)
 selesai
 ```
 
-## Kelas HTTPSession
+> Nilai yang ditangkap `tangkap sebagai e` adalah pembungkus `RuntimeError`, bukan objek `HTTPError` asli. Ia **tidak** punya atribut seperti `.pesan` atau `.status_code`. Untuk membaca pesannya, ubah ke teks dengan `ke_teks(e)`.
 
-Digunakan untuk connection pooling dan persistent connections.
+Bila kamu ingin status 4xx/5xx diperlakukan sebagai error, panggil `raise_for_status()` secara eksplisit:
 
-**Contoh:**
-```python
-dari http import create_session
-
-// Buat session
-session itu create_session()
-
-// Set headers dan timeout untuk session
-session.headers["Authorization"] itu "Bearer token123"
-session.timeout it 60
-
-// Gunakan session untuk multiple requests
-response1 itu session.get("https://api.example.com/users")
-response2 itu session.post("https://api.example.com/data", json={"key": "value"})
-
-// Session akan reuse connection untuk performa lebih baik
-```
-
-## Fungsi Utilitas
-
-### set_default_header() / atur_header_default()
-
-Mengatur default header untuk semua requests.
-
-**Sintaks:**
-```python
-set_default_header(key, value)
-atur_header_default(key, value)
-```
-
-**Contoh:**
-```python
-dari http import set_default_header, get
-
-// Set default authorization
-set_default_header("Authorization", "Bearer token123")
-
-// Semua request akan include header ini
-response itu get("https://api.example.com/protected")
-```
-
----
-
-### set_default_timeout() / atur_timeout_default()
-
-Mengatur default timeout untuk semua requests.
-
-**Sintaks:**
-```python
-set_default_timeout(timeout)
-atur_timeout_default(timeout)
-```
-
-**Contoh:**
-```python
-dari http import set_default_timeout, get
-
-// Set default timeout 60 detik
-set_default_timeout(60)
-
-// Semua request akan timeout setelah 60 detik
-response itu get("https://api.example.com/slow-endpoint")
-```
-
----
-
-### create_session() / buat_sesi()
-
-Membuat HTTP session object.
-
-**Sintaks:**
-```python
-create_session()
-buat_sesi()
-```
-
-**Mengembalikan:**
-- HTTPSession object: Session untuk multiple requests
-
-## Contoh Praktis
-
-### API Client
-
-```python
-dari http import get, post, create_session
-
-buat fungsi get_user dengan user_id
-    response itu get(f"https://jsonplaceholder.typicode.com/users/{user_id}")
-    
-    jika response.ok()
-        hasil response.json()
-    lainnya
-        hasil {"error": "User tidak ditemukan"}
-    selesai
+```renzmc
+coba
+    r itu ht.get("https://contoh.com/tidak-ada")
+    r.raise_for_status()
+tangkap sebagai e
+    tampilkan "Server mengembalikan error"
 selesai
-
-buat fungsi create_post dengan title, body, user_id
-    response itu post("https://jsonplaceholder.typicode.com/posts", json={
-        "title": title,
-        "body": body,
-        "userId": user_id
-    })
-    
-    jika response.ok()
-        hasil response.json()
-    lainnya
-        hasil {"error": "Gagal membuat post"}
-    selesai
-selesai
-
-// Penggunaan
-user itu get_user(1)
-tampilkan f"User: {user['name']} ({user['email']})"
-
-post_baru itu create_post("Judul Baru", "Ini konten post", 1)
-tampilkan f"Post dibuat dengan ID: {post_baru['id']}"
 ```
 
-### Webhook Sender
+## Header Default dan Timeout Default
 
-```python
-dari http import post, set_default_header
+Nilai default berlaku untuk semua permintaan berikutnya, termasuk yang dibuat lewat sesi baru.
 
-// Konfigurasi webhook
-webhook_url itu "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
-set_default_header("Content-Type", "application/json")
+| Fungsi | Alias | Kegunaan |
+|---|---|---|
+| `set_default_header(key, value)` | `atur_header_default` | Menambah/mengganti header default |
+| `set_default_timeout(detik)` | `atur_timeout_default` | Mengubah timeout default (awal 30 detik) |
 
-buat fungsi kirim_notifikasi dengan message, channel
-    payload it {
-        "text": message,
-        "channel": channel,
-        "username": "RenzMcBot"
-    }
-    
-    response itu post(webhook_url, json=payload)
-    
-    jika response.ok()
-        tampilkan "Notifikasi terkirim!"
-    lainnya
-        tampilkan f"Gagal mengirim notifikasi: {response.status_code}"
-    selesai
-selesai
+```renzmc
+impor renzmc.library.http sebagai ht
 
-// Penggunaan
-kirim_notifikasi("Hello from RenzMcLang!", "#general")
-kirim_notifikasi("Task completed successfully!", "#notifications")
+ht.atur_header_default("Authorization", "Bearer token123")
+ht.atur_header_default("Accept", "application/json")
+ht.atur_timeout_default(10)
+
+r itu ht.get("https://api.contoh.com/profil")
 ```
 
-### REST API Wrapper
+Header default awal adalah `User-Agent: RenzMcLang-HTTP/1.0`. Header yang kamu berikan per permintaan akan digabung dengan header default; nilai per permintaan menang bila kuncinya sama.
 
-```python
-dari http import create_session
+## Sesi: `HTTPSession`
 
-buat fungsi buat_api_client dengan base_url, api_key
-    session itu create_session()
-    session.headers["Authorization"] it f"Bearer {api_key}"
-    session.headers["Content-Type"] it "application/json"
-    
-    api_client it {
-        "session": session,
-        "base_url": base_url
-    }
-    hasil api_client
-selesai
+Sesi menyimpan header dan timeout sendiri, sehingga kamu tidak perlu mengulanginya di setiap permintaan. Buat sesi dengan `create_session()` atau `buat_sesi()`.
 
-buat fungsi api_get dengan client, endpoint
-    url it client["base_url"] + endpoint
-    response it client["session"].get(url)
-    
-    jika response.ok()
-        hasil response.json()
-    lainnya
-        hasil {"error": f"API Error: {response.status_code}"}
-    selesai
-selesai
+| Anggota | Keterangan |
+|---|---|
+| `headers` | dict header sesi (bisa diubah) |
+| `timeout` | timeout sesi dalam detik |
+| `get(url)` | GET memakai header/timeout sesi |
+| `post(url)` | POST |
+| `put(url)` | PUT |
+| `delete(url)` | DELETE |
+| `patch(url)` | PATCH |
+| `request(method, url)` | Permintaan dengan metode bebas |
 
-buat fungsi api_post dengan client, endpoint, data
-    url it client["base_url"] + endpoint
-    response it client["session"].post(url, json=data)
-    
-    jika response.ok()
-        hasil response.json()
-    lainnya
-        hasil {"error": f"API Error: {response.status_code}"}
-    selesai
-selesai
+```renzmc
+impor renzmc.library.http sebagai ht
 
-// Penggunaan
-api itu buat_api_client("https://api.example.com/v1", "secret-api-key")
+s itu ht.buat_sesi()
+s.headers["Authorization"] itu "Bearer token123"
+s.headers["Accept"] itu "application/json"
+s.timeout itu 15
 
-users itu api_get(api, "/users")
-tampilkan f"Users: {users}"
+profil itu s.get("https://api.contoh.com/profil")
+tampilkan profil.json()
 
-user_baru itu api_post(api, "/users", {
-    "name": "John Doe",
-    "email": "john@example.com"
-})
-tampilkan f"User created: {user_baru}"
+// metode lain pada sesi yang sama
+s.post("https://api.contoh.com/logout")
 ```
 
-### File Downloader
+> Catatan: `HTTPSession` **tidak** menyimpan cookie antar-permintaan. Jika API membutuhkan cookie, kirim header `Cookie` secara manual. Sesi di sini adalah pembungkus konfigurasi, bukan cookie jar.
 
-```python
-dari http import get
-dari fileio import tulis_file  // Asumsi ada fungsi fileio
+## Referensi Fungsi
 
-buat fungsi download_file dengan url, filename
-    tampilkan f"Mengunduh {url}..."
-    
-    response itu get(url)
-    
-    jika response.ok()
-        // Simpan ke file
-        file_content itu response.content()
-        tulis_file(filename, file_content)
-        tampilkan f"File disimpan sebagai {filename}"
-        
-        // Tampilkan info
-        file_size it panjang(file_content)
-        tampilkan f"Ukuran file: {file_size} bytes"
-    lainnya
-        tampilkan f"Gagal mengunduh: {response.status_code}"
-    selesai
-selesai
+### `get(url, params, headers, timeout)` / `ambil(...)`
 
-// Penggunaan
-download_file("https://example.com/data.json", "downloaded_data.json")
-download_file("https://example.com/image.png", "downloaded_image.png")
+Mengambil data. `params` (dict) diubah menjadi query string dan ditambahkan ke URL. Bila URL sudah mengandung `?`, parameter ditambahkan dengan `&`.
+
+```renzmc
+impor renzmc.library.http sebagai ht
+
+r itu ht.get("https://contoh.com/cari", {"kata": "buku", "halaman": 1})
+// URL menjadi https://contoh.com/cari?kata=buku&halaman=1
 ```
 
-## Error Handling
+### `post(url, data, json, headers, timeout)` / `kirim(...)`
 
-```python
-dari http import get, HTTPError
+Mengirim data ke server. Bila `json` diisi, body diubah menjadi JSON dan `Content-Type: application/json` dipasang otomatis. Bila `data` berupa dict, body diubah menjadi form-urlencoded. Bila `data` berupa string, dikirim apa adanya.
 
-buat fungsi safe_get dengan url
+```renzmc
+// JSON
+ht.post("https://api.contoh.com/users", kosong, {"nama": "Budi"})
+
+// Form
+ht.post("https://api.contoh.com/login", {"user": "budi", "sandi": "rahasia"})
+```
+
+### `put(...)` / `perbarui(...)` dan `patch(...)` / `tambal(...)`
+
+Mengganti (`PUT`) atau memperbarui sebagian (`PATCH`) resource. Urutan argumen sama dengan `post`.
+
+```renzmc
+impor renzmc.library.http sebagai ht
+
+ht.put("https://api.contoh.com/users/1", kosong, {"nama": "Budi Baru"})
+ht.patch("https://api.contoh.com/users/1", kosong, {"umur": 26})
+```
+
+### `delete(url, headers, timeout)` / `hapus(...)`
+
+Menghapus resource. Tidak menerima body.
+
+```renzmc
+r itu ht.delete("https://api.contoh.com/users/1")
+tampilkan r.status_code
+```
+
+### `head(url, headers, timeout)` / `kepala(...)`
+
+Mengambil header saja tanpa body. Berguna untuk memeriksa keberadaan resource atau ukuran file.
+
+```renzmc
+r itu ht.head("https://contoh.com/berkas.zip")
+tampilkan r.status_code
+tampilkan r.headers["Content-Length"]
+tampilkan "[" + r.text + "]"   // body kosong
+```
+
+### `options(url, headers, timeout)` / `opsi(...)`
+
+Menanyakan metode HTTP yang didukung suatu endpoint.
+
+```renzmc
+impor renzmc.library.http sebagai ht
+
+r itu ht.options("https://api.contoh.com/users")
+tampilkan r.headers["Allow"]
+```
+
+## Contoh Lengkap
+
+Program berikut mengambil daftar pengguna dari API, menangani kegagalan, lalu mengirim data baru. Jalankan dengan `python3 -m renzmc berkas.rmc`.
+
+```renzmc
+impor renzmc.library.http sebagai ht
+
+ht.atur_header_default("Accept", "application/json")
+ht.atur_timeout_default(10)
+
+fungsi ambil_pengguna():
     coba
-        response itu get(url, timeout=10)
-        response.raise_for_status()  // Raise exception untuk status error
-        
-        // Cek apakah response JSON valid
-        coba
-            data itu response.json()
-            hasil {"success": benar, "data": data}
-        kecuali
-            hasil {"success": benar, "data": response.text}
+        r itu ht.get("https://api.contoh.com/users", {"halaman": 1})
+        jika tidak r.ok() maka
+            tampilkan "Gagal mengambil data: status " + ke_teks(r.status_code)
+            hasil []
         selesai
-        
-    kecuali HTTPError sebagai e
-        hasil {"success": salah, "error": f"HTTP Error: {e}"}
-    kecuali Exception sebagai e
-        hasil {"success": salah, "error": f"Network Error: {e}"}
+        hasil r.json()["data"]
+    tangkap sebagai e
+        tampilkan "Kesalahan jaringan: " + ke_teks(e)
+        hasil []
     selesai
 selesai
 
-// Penggunaan
-result itu safe_get("https://api.example.com/data")
-jika result["success"]
-    tampilkan f"Data: {result['data']}"
-lainnya
-    tampilkan f"Error: {result['error']}"
+daftar_pengguna itu ambil_pengguna()
+untuk setiap u dari daftar_pengguna
+    tampilkan u["nama"]
+selesai
+
+jika panjang(daftar_pengguna) > 0 maka
+    baru itu ht.post("https://api.contoh.com/users", kosong, {"nama": "Sari", "umur": 24})
+    tampilkan "Dibuat dengan status " + ke_teks(baru.status_code)
 selesai
 ```
 
-## Catatan Penggunaan
+## Keterbatasan
 
-1. **Impor Diperlukan**: Semua fungsi HTTP harus diimpor dari modul http.
+- **Verifikasi SSL dimatikan.** Modul membuat konteks SSL dengan `check_hostname = False` dan `verify_mode = CERT_NONE`, sehingga sertifikat HTTPS tidak divalidasi. Ini memudahkan pengujian, tetapi **tidak aman** untuk data sensitif di produksi.
+- **Tidak ada cookie jar.** Cookie tidak disimpan otomatis antar-permintaan; kirim header `Cookie` bila perlu.
+- **Tidak ada streaming.** Seluruh body dibaca ke memori sebelum dikembalikan, jadi hindari mengunduh berkas yang sangat besar lewat modul ini.
+- **Redirect diikuti otomatis** oleh `urllib`; `r.url` menunjukkan URL akhir.
+- **Keyword argument diabaikan.** Selalu gunakan argumen posisional; `params=`, `json=`, `timeout=` tidak akan berpengaruh.
+- **Nama `get`, `post`, `put`, `delete` tidak bisa diimpor langsung** karena merupakan keyword bahasa; gunakan alias modul atau alias Indonesia.
 
-2. **Alias Indonesia**: Fungsi memiliki alias Indonesia:
-   - `ambil()` untuk `get()`
-   - `kirim()` untuk `post()`
-   - `perbarui()` untuk `put()`
-   - `hapus()` untuk `delete()`
-   - `tambal()` untuk `patch()`
-   - `kepala()` untuk `head()`
-   - `opsi()` untuk `options()`
+## Ringkasan Nama
 
-3. **SSL**: Modul ini menggunakan SSL context yang tidak verify certificates untuk compatibility. Gunakan dengan hati-hati di production.
-
-4. **Timeout**: Default timeout adalah 30 detik, dapat diubah dengan `set_default_timeout()`.
-
-5. **Headers**: Default User-Agent diset ke "RenzMcLang-HTTP/1.0".
-
-6. **Response Object**: Response menyimpan content dalam memory, hati-hati dengan response yang sangat besar.
-
-7. **Session**: Gunakan session untuk multiple requests ke domain yang sama untuk performa lebih baik.
-
-8. **Error Handling**: Selalu cek `response.ok()` atau gunakan `response.raise_for_status()` untuk error handling.
+| Inggris | Indonesia | Keterangan |
+|---|---|---|
+| `get` | `ambil` | Ambil data |
+| `post` | `kirim` | Kirim data baru |
+| `put` | `perbarui` | Ganti resource |
+| `patch` | `tambal` | Perbarui sebagian |
+| `delete` | `hapus` | Hapus resource |
+| `head` | `kepala` | Ambil header saja |
+| `options` | `opsi` | Tanya metode yang didukung |
+| `HTTPResponse` | `respon` | Objek respons |
+| `HTTPSession` | `sesi` | Objek sesi |
+| `HTTPError` | `error_http` | Exception jaringan |
+| `set_default_header` | `atur_header_default` | Header default |
+| `set_default_timeout` | `atur_timeout_default` | Timeout default |
+| `create_session` | `buat_sesi` | Buat sesi |

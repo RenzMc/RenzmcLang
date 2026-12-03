@@ -1,240 +1,160 @@
-# Fungsi String Built-in (Terverifikasi)
+# Fungsi Teks (String)
 
-🚨 **PENTING:** Hanya fungsi yang TERVERIFIKASI bekerja yang ditampilkan di sini.
+Fungsi bawaan untuk mengolah teks. Semua fungsi ini **selalu tersedia** tanpa `impor`. Untuk fungsi teks yang lebih lengkap (padding, validasi, enkripsi ROT13, dan lain-lain), lihat modul pustaka standar [string](../standard_library/string.md).
 
 ---
 
-## Fungsi String Dasar ✅
+## Ringkasan Fungsi
 
-### panjang()
+| Fungsi | Deskripsi |
+|--------|-----------|
+| `huruf_besar(teks)` | Ubah ke huruf besar |
+| `huruf_kecil(teks)` | Ubah ke huruf kecil |
+| `potong(teks, start, end)` | Ambil sebagian teks |
+| `gabung(pemisah, *item)` | Gabungkan beberapa teks |
+| `pisah(teks, pemisah)` | Pecah teks menjadi list |
+| `ganti(teks, lama, baru)` | Ganti substring |
+| `mulai_dengan(teks, awalan)` | Cek awalan |
+| `akhir_dengan(teks, akhiran)` | Cek akhiran |
+| `berisi(teks, subteks)` | Cek substring |
+| `hapus_spasi(teks)` | Hapus spasi di awal/akhir |
+| `format_teks(template, *args)` | Format template `{}` |
+| `adalah_huruf(teks)` | Semua karakter huruf? |
+| `adalah_angka(teks)` | Semua karakter digit? |
+| `adalah_alfanumerik(teks)` | Huruf/angka saja? |
+| `adalah_huruf_besar(teks)` | Semua huruf besar? |
+| `adalah_huruf_kecil(teks)` | Semua huruf kecil? |
+| `adalah_spasi(teks)` | Semua whitespace? |
 
-Menghitung jumlah karakter dalam string.
+---
 
-**Sintaks:**
-```python
-panjang(teks)
-```
+## huruf_besar dan huruf_kecil
 
-**Parameter:**
-- `teks` (string): String yang akan dihitung panjangnya
-
-**Mengembalikan:**
-- Integer: Jumlah karakter dalam string
-
-**Contoh:**
-```python
-teks it "Hello World"
-hasil it panjang(teks)
-tampilkan hasil  // Output: 11
-```
-
-### huruf_besar()
-
-Mengubah teks menjadi huruf kapital.
-
-**Sintaks:**
-```python
-huruf_besar(teks)
-```
-
-**Parameter:**
-- `teks` (string): Teks yang akan diubah menjadi huruf kapital
-
-**Mengembalikan:**
-- String: Versi huruf kapital dari teks input
-
-**Contoh:**
-```python
-teks it "Hello World"
-hasil it huruf_besar(teks)
-tampilkan hasil  // Output: "HELLO WORLD"
-```
-
-### huruf_kecil()
-
-Mengubah teks menjadi huruf kecil.
-
-**Sintaks:**
-```python
-huruf_kecil(teks)
-```
-
-**Parameter:**
-- `teks` (string): Teks yang akan diubah menjadi huruf kecil
-
-**Mengembalikan:**
-- String: Versi huruf kecil dari teks input
-
-**Contoh:**
-```python
-teks it "Hello World"
-hasil it huruf_kecil(teks)
-tampilkan hasil  // Output: "hello world"
+```rmc
+tampilkan huruf_besar("halo dunia")   # HALO DUNIA
+tampilkan huruf_kecil("HALO DUNIA")   # halo dunia
 ```
 
 ---
 
-## Fungsi Konversi ✅
+## potong
 
-### str() / ke_teks()
+Mengambil potongan teks dari indeks `start` hingga sebelum `end`. Jika `end` dihilangkan, mengambil sampai akhir.
 
-Mengubah objek apapun menjadi string.
-
-**Sintaks:**
-```python
-str(objek)
-ke_teks(objek)
+```rmc
+tampilkan potong("abcdef", 1, 4)   # bcd
+tampilkan potong("abcdef", 2)      # cdef
+tampilkan potong("abcdef", 0, 3)   # abc
 ```
 
-**Parameter:**
-- `objek` (apa saja): Objek yang akan diubah menjadi string
+> Indeks dimulai dari 0. Karakter pada posisi `end` **tidak** ikut.
 
-**Mengembalikan:**
-- String: Representasi string dari objek
+---
 
-**Contoh:**
-```python
-// Konversi dasar
-hasil1 it str(123)              // Output: "123"
-hasil2 it ke_teks(45.67)         // Output: "45.67"
-hasil3 it str(benar)             // Output: "True"
-hasil4 it ke_teks(salah)          // Output: "False"
+## gabung
+
+Menggabungkan beberapa item dengan pemisah. Argumen pertama adalah pemisah, diikuti item-item yang digabung.
+
+```rmc
+tampilkan gabung("-", "a", "b", "c")       # a-b-c
+tampilkan gabung(", ", "apel", "jeruk")    # apel, jeruk
+tampilkan gabung("", "Ha", "lo")           # Halo
 ```
 
 ---
 
-## Operasi String Dasar ✅
+## pisah
 
-### Penggabungan String
+Memecah teks menjadi list berdasarkan pemisah. Jika pemisah dihilangkan, memecah berdasarkan whitespace.
 
-**Sintaks:**
-```python
-hasil it string1 + string2
-```
-
-**Contoh:**
-```python
-nama_depan it "John"
-nama_belakang it "Doe"
-nama_lengkap it nama_depan + " " + nama_belakang
-tampilkan nama_lengkap  // Output: "John Doe"
-```
-
-### Pengulangan String
-
-**Sintaks:**
-```python
-hasil it string * angka
-```
-
-**Contoh:**
-```python
-garis it "=" * 10
-tampilkan garis  // Output: "=========="
-```
-
-### Akses Karakter
-
-**Sintaks:**
-```python
-karakter it string[index]
-```
-
-**Contoh:**
-```python
-teks it "Hello"
-pertama it teks[0]      // Output: "H"
-terakhir it teks[-1]     // Output: "o"
+```rmc
+tampilkan pisah("a,b,c", ",")          # ['a', 'b', 'c']
+tampilkan pisah("apel jeruk mangga")   # ['apel', 'jeruk', 'mangga']
 ```
 
 ---
 
-## F-String Interpolation ✅
+## ganti
 
-### Format String
+Mengganti semua kemunculan substring lama dengan yang baru.
 
-**Sintaks:**
-```python
-pesan it f"Text {variabel} more text"
-```
-
-**Contoh:**
-```python
-nama it "Budi"
-umur it 25
-pesan it f"Nama saya {nama}, umur {umur} tahun"
-tampilkan pesan  // Output: "Nama saya Budi, umur 25 tahun"
+```rmc
+tampilkan ganti("aaa", "a", "b")             # bbb
+tampilkan ganti("halo dunia", "dunia", "kawan")  # halo kawan
 ```
 
 ---
 
-## 🚫 Fungsi yang TIDAK DIDUKUNG
+## mulai_dengan dan akhir_dengan
 
-Fungsi-fungsi berikut TIDAK bekerja di RenzMcLang:
-
-- ❌ `split()` - Gunakan Python integration
-- ❌ `join()` - Gunakan Python integration  
-- ❌ `replace()` - Gunakan Python integration
-- ❌ `find()` / `index()` - Gunakan Python integration
-- ❌ `startswith()` / `endswith()` - Gunakan Python integration
-- ❌ `strip()` / `lstrip()` / `rstrip()` - Gunakan Python integration
-- ❌ Semua fungsi string lanjutan lainnya
-
----
-
-## Alternatif: Python Integration
-
-Untuk fungsi string yang lebih kompleks, gunakan integrasi Python:
-
-```python
-// Import string module Python
-impor_python "string"
-
-// Gunakan fungsi Python
-hasil it panggil_python " ".join(["Hello", "World"])
-tampilkan hasil  // Output: "Hello World"
-
-// Atau evaluasi ekspresi Python langsung
-hasil it evaluasi_python("'Hello World'.split()")
-tampilkan hasil  // Output: ["Hello", "World"]
+```rmc
+tampilkan mulai_dengan("halo", "ha")   # True
+tampilkan akhir_dengan("halo", "lo")   # True
+tampilkan mulai_dengan("halo", "lo")   # False
 ```
 
 ---
 
-## Best Practices
+## berisi
 
-### 1. Gunakan F-string untuk formatting
-```python
-// ✅ Baik
-nama it "Budi"
-pesan it f"Halo {nama}"
+Mengecek apakah sebuah **teks** mengandung subteks tertentu. Argumen pertama **harus teks**.
 
-// ❌ Hindari string concatenation kompleks
-pesan it "Halo " + nama
+```rmc
+tampilkan berisi("halo dunia", "dunia")   # True
+tampilkan berisi("halo dunia", "mars")    # False
 ```
 
-### 2. Gunakan fungsi yang tersedia
-```python
-// ✅ Gunakan fungsi built-in
-teks it huruf_besar("hello")
+> Untuk mengecek keanggotaan pada **list/kamus**, gunakan operator `dalam`, misalnya `"apel" dalam daftar` atau `"a" dalam kunci(kamus)`. `berisi` khusus untuk teks.
 
-// ❌ Jangan coba fungsi yang tidak ada
-// hasil it teks.upper()  // ERROR: fungsi tidak ada
+---
+
+## hapus_spasi
+
+Menghapus spasi/whitespace di awal dan akhir teks.
+
+```rmc
+tampilkan hapus_spasi("   halo   ")   # "halo"
 ```
 
 ---
 
-## Troubleshooting
+## format_teks
 
-### Error Umum:
-1. **"Variabel tidak terdefinisi"**
-   - Pastikan nama fungsi benar
-   - Cek daftar fungsi yang didukung di atas
+Memformat template dengan placeholder `{}`. Berguna sebagai alternatif penggabungan teks.
 
-2. **"Token tidak dikenal"**
-   - Pastikan tidak menggunakan method-style: `string.method()`
-   - Gunakan function-style: `function(string)`
+```rmc
+tampilkan format_teks("Halo {}", "Dunia")             # Halo Dunia
+tampilkan format_teks("{} + {} = {}", 1, 2, 3)        # 1 + 2 = 3
+```
 
 ---
 
-*Untuk informasi lebih lanjut, lihat [Type Functions](type_functions.md) dan [Python Integration](python_integration.md)*
+## Fungsi Pemeriksa Karakter
+
+```rmc
+tampilkan adalah_huruf("abc")          # True
+tampilkan adalah_huruf("ab1")          # False
+tampilkan adalah_angka("123")          # True
+tampilkan adalah_angka("12a")          # False
+tampilkan adalah_alfanumerik("ab12")   # True
+tampilkan adalah_huruf_besar("ABC")    # True
+tampilkan adalah_huruf_kecil("abc")    # True
+tampilkan adalah_spasi("   ")          # True
+```
+
+---
+
+## Contoh: Normalisasi Input
+
+```rmc
+masukan_mentah itu "   Budi Santoso   "
+nama_bersih itu hapus_spasi(masukan_mentah)
+tampilkan huruf_besar(nama_bersih)   # BUDI SANTOSO
+```
+
+---
+
+## Lihat Juga
+
+- [standard_library/string.md](../standard_library/string.md) — fungsi teks lengkap (padding, `judul`, `rot13`, dll.)
+- [type_functions.md](type_functions.md) — konversi `ke_teks`

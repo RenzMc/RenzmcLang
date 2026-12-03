@@ -1,1260 +1,636 @@
-## Daftar Isi
+# Dasar Sintaks RenzMcLang
 
-1.  [Komentar](#komentar)
-2.  [Variabel](#variabel)
-3.  [Tipe Data](#tipe-data)
-4.  [Operator](#operator)
-5.  [Alur Kontrol](#alur-kontrol)
-6.  [Perulangan](#perulangan)
-7.  [Fungsi](#fungsi)
-8.  [Input/Output](#inputoutput)
-9.  [Dukungan Multi-baris](#dukungan-multi-baris)
+Dokumen ini menjelaskan sintaks inti RenzMcLang: komentar, variabel, tipe data, operator, percabangan, perulangan, fungsi, kelas, penanganan error, dan struktur data. Semua contoh di sini sudah diuji terhadap interpreter versi 1.0.0.
 
-* * *
+## 1. Komentar
 
-## Komentar
+RenzMcLang mendukung lima gaya komentar:
 
-### Komentar Satu Baris
+```text
+// Komentar satu baris gaya C
 
-```python
-// Ini adalah komentar satu baris
-tampilkan "Hello"  // Komentar di akhir baris
+# Komentar satu baris gaya Python
+
+-- Komentar satu baris gaya Lua
+
+/* Komentar
+   multi-baris */
+
+--[[ Komentar
+     multi-baris gaya Lua ]]
 ```
 
-### Komentar Multi-baris
+Komentar `//` memiliki keistimewaan: jika `//` menempel langsung pada operand tanpa spasi, token tersebut dibaca sebagai operator pembagian bulat (`//`), bukan komentar. Contoh:
 
-```python
-/*
-Ini adalah komentar
-multi-baris
-*/
+```text
+tampilkan 7 // 2      // hasil: 3 (pembagian bulat)
+// ini komentar
 ```
 
-* * *
+Karena itu, selalu beri spasi sebelum `//` jika maksud Anda adalah komentar.
 
-## Variabel
+## 2. Variabel
 
-### Deklarasi Variabel
+### Deklarasi
 
-```python
-// Menggunakan keyword 'itu' (SATU-SATUNYA sintaks yang didukung)
+Sintaks deklarasi adalah `nama itu nilai`. Kata kunci `itu` diletakkan **setelah** nama variabel.
+
+```text
 nama itu "Budi"
-umur itu 25
+umur itu 20
 tinggi itu 175.5
-is_student itu benar
-x itu 10
-y itu 20
-
-// Catatan: Keyword 'adalah' TIDAK didukung dalam RenzMcLang
-// Gunakan selalu 'itu' untuk deklarasi variabel
+aktif itu benar
+kosong itu kosong
 ```
 
-### Aturan Penamaan Variabel
+Deklarasi dengan anotasi tipe:
 
--   **Valid:**
-
-```python
-nama itu "Budi"
-nama_lengkap itu "Budi Santoso"
-umur_2024 itu 25
-_private itu "secret"
+```text
+umur: int itu 20
+nama: str itu "Budi"
+skor: float itu 9.5
 ```
 
--   **Tidak Valid:**
+Beberapa variabel sekaligus:
 
-```python
-2nama itu "Budi"      // Tidak boleh dimulai dengan angka
-nama-lengkap itu "X"  // Tidak boleh menggunakan dash
-jika itu "test"       // Tidak boleh menggunakan keyword
+```text
+a, b itu 1, 2
+x, y, z itu 10, 20, 30
 ```
 
-### Penugasan Variabel
+### Alternatif `buat ... sebagai`
 
-```python
-// Penugasan sederhana
-x itu 10
+```text
+buat x sebagai 42
+buat nama sebagai "Ani"
+```
 
-// Penugasan ganda
-a itu 0
-b itu 0  
-c itu 0
+Bentuk ini setara dengan `x itu 42`.
 
-// Catatan: Penugasan ganda dalam satu baris (a itu b itu c itu 0) tidak didukung
-// Gunakan baris terpisah untuk setiap variabel
+### Penugasan ulang
 
-// Tukar nilai
+```text
 x itu 5
-y itu 10
-temp itu x
-x itu y
-y itu temp
+x = 10
+tampilkan x        // 10
 ```
 
-* * *
+Bentuk `simpan ... ke ...` juga tersedia:
 
-## Tipe Data
-
-### 1\. Angka
-
-#### Integer (Bilangan Bulat)
-
-```python
-angka_positif itu 42
-angka_negatif itu -17
-angka_besar itu 1000000
+```text
+simpan x ke 20
+tampilkan x        // 20
 ```
 
-#### Float (Bilangan Desimal)
+### Penugasan majemuk
 
-```python
-pi itu 3.14159
-suhu itu -5.5
-tinggi itu 175.8
+```text
+x += 1
+x -= 1
+x *= 2
+x /= 2
+x //= 2
+x %= 2
+x **= 2
+x &= 1
+x |= 1
+x ^= 1
+x <<= 1
+x >>= 1
 ```
 
-### 2\. String (Teks)
+### Aturan penamaan
 
-#### Deklarasi String
+- Nama harus diawali huruf atau garis bawah, lalu boleh berisi huruf, angka, dan garis bawah.
+- Nama **tidak boleh** sama dengan kata kunci (lihat daftar di bawah).
+- RenzMcLang peka huruf besar/kecil: `Nama` dan `nama` adalah dua variabel berbeda.
 
-```python
-// Tanda kutip tunggal
-nama itu 'Budi'
+## 3. Tipe Data
 
-// Tanda kutip ganda
-pesan itu "Hello, World!"
+| Tipe | Contoh | Keterangan |
+|------|--------|------------|
+| `int` | `42`, `-7`, `0` | Bilangan bulat |
+| `float` | `3.14`, `-0.5`, `2.0` | Bilangan desimal |
+| `str` | `"halo"`, `'halo'`, `"""multi"""` | Teks |
+| `bool` | `benar`, `salah` | Boolean (`true`/`false` tidak dikenali) |
+| `None` | `kosong` | Nilai kosong |
+| `list` | `[1, 2, 3]` | Daftar terurut, bisa diubah |
+| `dict` | `{"a": 1, "b": 2}` | Pemetaan kunci-nilai |
+| `set` | `{|1, 2, 3|}` | Himpunan unik |
+| `tuple` | `(1, 2, 3)` | Urutan tetap |
 
-// String multi-baris
-alamat itu """
-Jalan Merdeka No. 123
-Jakarta Pusat
-Indonesia
-"""
+> Penting: `{1, 2, 3}` **bukan** himpunan. Kurung kurawal selalu dibaca sebagai `dict`, sehingga `{1, 2, 3}` menghasilkan error "Diharapkan ':' setelah kunci dalam kamus". Gunakan `{|1, 2, 3|}` untuk himpunan.
+
+### String
+
+String dapat ditulis dengan kutip tunggal, kutip ganda, atau tiga kutip:
+
+```text
+s1 itu 'halo'
+s2 itu "halo"
+s3 itu """teks
+multi baris"""
 ```
 
-#### Operasi String
+String mentah (raw) mempertahankan backslash apa adanya:
 
-```python
-// Penggabungan
-nama_depan itu "Budi"
-nama_belakang itu "Santoso"
-nama_lengkap itu nama_depan + " " + nama_belakang
-
-// Pengulangan string
-garis itu "=" * 50
-
-// Pengindeksan string
-teks itu "Hello"
-huruf_pertama itu teks[0]  // "H"
-huruf_terakhir itu teks[-1]  // "o"
-
-// Pemotongan string
-kata itu "Programming"
-bagian itu kata[0:4]  // "Prog"
+```text
+path itu r"C:\Users\Budi"
 ```
 
-#### F-String (Interpolasi String)
+String format (f-string) menyisipkan ekspresi di dalam `{...}`:
 
-```python
+```text
 nama itu "Budi"
-umur itu 25
-
-// F-string
-pesan itu f"Nama saya {nama}, umur {umur} tahun"
-tampilkan pesan  // Output: Nama saya Budi, umur 25 tahun
-
-// Dengan ekspresi
-harga itu 100000
-pajak itu 0.1
-total itu f"Total: Rp {harga * (1 + pajak)}"
-tampilkan total
-
-// Catatan: F-string berfungsi dengan baik untuk interpolasi variabel dan ekspresi
+umur itu 20
+tampilkan f"Halo {nama}, umur {umur}"
+tampilkan f"2 + 3 = {2 + 3}"
 ```
 
-### 3\. Boolean
+Escape sequence yang didukung: `\n` (baris baru), `\t` (tab), `\r` (carriage return), `\\` (backslash), `\"`/`\'` (kutip).
 
-```python
-// Nilai boolean
-benar_value itu benar
-salah_value itu salah
+### Angka
 
-// Boolean dari perbandingan
-is_adult itu umur >= 18
-is_student itu benar
-has_license itu salah
+```text
+bulat itu 42
+desimal itu 3.14
+negatif itu -10
+besar itu 1_000_000    // garis bawah pemisah tidak didukung; tulis 1000000
 ```
 
-### 4\. List (Daftar)
+> RenzMcLang tidak mendukung garis bawah sebagai pemisah angka. Tulis `1000000`, bukan `1_000_000`.
 
-```python
-// List kosong
-daftar_kosong itu []
+## 4. Operator
 
-// List dengan nilai
-angka itu [1, 2, 3, 4, 5]
-nama itu ["Budi", "Ani", "Citra"]
-campuran itu [1, "dua", 3.0, benar]
+### Aritmetika
 
-// Operasi list
-tambah(angka, 6)           // Tambah elemen
-hapus(angka, 3)            // Hapus elemen
-panjang itu panjang(angka)  // Dapatkan panjang
-pertama itu angka[0]      // Akses elemen
-terakhir itu angka[-1]    // Elemen terakhir
+| Operator | Arti | Contoh |
+|----------|------|--------|
+| `+` | Penjumlahan / konkatenasi string | `2 + 3` → `5` |
+| `-` | Pengurangan | `5 - 2` → `3` |
+| `*` | Perkalian | `4 * 3` → `12` |
+| `/` | Pembagian | `7 / 2` → `3.5` |
+| `//` | Pembagian bulat | `7 // 2` → `3` |
+| `%` | Sisa bagi | `7 % 2` → `1` |
+| `**` | Pangkat | `2 ** 3` → `8` |
 
-// Sorting
-urutkan(angka, salah)      // Sorting ascending
-urutkan(angka, benar)      // Sorting descending
+### Perbandingan
 
-// List Slicing (Pemotongan List)
-nums itu [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+| Operator | Arti |
+|----------|------|
+| `==` | Sama dengan |
+| `!=` | Tidak sama dengan |
+| `>` | Lebih dari |
+| `<` | Kurang dari |
+| `>=` | Lebih dari atau sama dengan |
+| `<=` | Kurang dari atau sama dengan |
 
-// Basic slicing [start:end]
-nums[2:5]      // [2, 3, 4] - dari index 2 sampai 4
-nums[1:8]      // [1, 2, 3, 4, 5, 6, 7]
+Bentuk kata juga tersedia: `sama dengan`, `tidak sama dengan`, `lebih dari`, `kurang dari`, `lebih dari atau sama dengan`, `kurang dari atau sama dengan`.
 
-// Slicing dari awal [:end]
-nums[:5]       // [0, 1, 2, 3, 4] - 5 elemen pertama
-nums[:3]       // [0, 1, 2] - 3 elemen pertama
+### Logika
 
-// Slicing sampai akhir [start:]
-nums[5:]       // [5, 6, 7, 8, 9] - dari index 5 ke akhir
-nums[7:]       // [7, 8, 9]
+| Operator | Arti |
+|----------|------|
+| `dan` | DAN logika |
+| `atau` | ATAU logika |
+| `tidak` | Negasi |
+| `!` | Negasi (simbol) |
 
-// Slicing dengan step [::step]
-nums[::2]      // [0, 2, 4, 6, 8] - setiap 2 elemen
-nums[::3]      // [0, 3, 6, 9] - setiap 3 elemen
+### Identitas dan keanggotaan
 
-// Kombinasi [start:end:step]
-nums[1:8:2]    // [1, 3, 5, 7] - dari 1 ke 7, setiap 2
-nums[0:9:3]    // [0, 3, 6] - dari 0 ke 8, setiap 3
-
-// Negative indices (dari belakang)
-nums[-3:]      // [7, 8, 9] - 3 elemen terakhir
-nums[:-3]      // [0, 1, 2, 3, 4, 5, 6] - kecuali 3 terakhir
-nums[-5:-2]    // [5, 6, 7] - dari -5 sampai -3
-
-// Reverse list
-nums[::-1]     // [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
-
-// Copy list
-nums[:]        // Salinan lengkap list
+```text
+a adalah b          // identitas (is)
+a bukan b           // bukan identitas (is not)
+x dalam daftar      // keanggotaan (in)
+x tidak dalam daftar
 ```
 
-### 5\. Dictionary (Kamus)
+### Bitwise
 
-```python
-// Kamus kosong
-kamus_kosong itu {}
+```text
+a & b      // AND
+a | b      // OR
+a ^ b      // XOR
+~a         // NOT
+a << 1     // geser kiri
+a >> 1     // geser kanan
+```
 
-// Kamus dengan nilai
-mahasiswa itu {
-    "nama": "Budi",
-    "umur": 25,
-    "jurusan": "Informatika"
-}
+### Ternary
 
-// Akses nilai
-nama itu mahasiswa["nama"]
-umur itu mahasiswa["umur"]
+```text
+status itu "dewasa" jika umur >= 18 lainnya "anak"
+```
 
-// Tambah/perbarui nilai
-mahasiswa["email"] itu "budi@example.com"
-mahasiswa["umur"] itu 26
+### Operator walrus
 
-// Periksa keberadaan kunci
-jika "nama" dalam mahasiswa
-    tampilkan "Nama ada"
+Walrus `:=` mendeklarasikan variabel di tengah ekspresi, umumnya di dalam kondisi:
+
+```text
+data itu [1, 2, 3, 4]
+jika (n := panjang(data)) > 3
+    tampilkan f"Panjang {n} lebih dari 3"
 selesai
 ```
 
-### 6\. Set (Himpunan)
+## 5. Output
 
-```python
-// Set kosong
-himpunan_kosong itu set()
+Gunakan `tampilkan`:
 
-// Set dengan nilai
-angka itu {1, 2, 3, 4, 5}
-huruf itu {"a", "b", "c"}
-
-// Operasi set
-angka.tambah(6)           // Tambah elemen
-angka.hapus(3)            // Hapus elemen
-panjang itu panjang(angka)  // Dapatkan panjang
+```text
+tampilkan "Halo"
+tampilkan("Halo")
+tampilkan 1 + 2
 ```
 
-### 7\. Tuple
+`tampilkan` menerima lebih dari satu argumen, tetapi hasilnya dicetak sebagai **tuple**, bukan dipisah spasi:
 
-```python
-// Deklarasi tuple
-koordinat itu (10, 20)
-rgb itu (255, 128, 0)
-
-// Pembongkaran tuple
-x, y itu koordinat
-r, g, b itu rgb
-
-// Akses elemen
-pertama itu koordinat[0]
-kedua itu koordinat[1]
+```text
+tampilkan "Nama:", "Budi"
+// keluaran: ('Nama:', 'Budi')
 ```
 
-* * *
+Untuk keluaran yang rapi, gunakan f-string:
 
-## Operator
-
-### 1\. Operator Aritmatika
-
-```python
-// Penjumlahan
-hasil itu 10 + 5  // 15
-
-// Pengurangan
-hasil itu 10 - 5  // 5
-
-// Perkalian
-hasil itu 10 * 5  // 50
-
-// Pembagian
-hasil itu 10 / 5  // 2.0
-
-// Pembagian Lantai
-hasil itu 10 // 3  // 3
-
-// Modulus
-hasil itu 10 % 3  // 1
-
-// Perpangkatan
-hasil itu 2 ** 3  // 8
+```text
+tampilkan f"Nama: {'Budi'}"
 ```
 
-### 2\. Operator Perbandingan
+## 6. Percabangan
 
-```python
-// Sama dengan
-hasil itu 5 == 5  // benar
+### `jika` / `lainnya`
 
-// Tidak sama dengan
-hasil itu 5 != 3  // benar
+Tidak ada titik dua setelah kondisi. Blok diakhiri `selesai`.
 
-// Lebih besar dari
-hasil itu 5 > 3  // benar
+```text
+nilai itu 75
 
-// Kurang dari
-hasil itu 5 < 3  // salah
-
-// Lebih besar dari atau sama dengan
-hasil itu 5 >= 5  // benar
-
-// Kurang dari atau sama dengan
-hasil itu 5 <= 3  // salah
-```
-
-### 3\. Operator Logika
-
-```python
-// AND
-hasil itu benar dan benar  // benar
-hasil itu benar dan salah  // salah
-
-// OR
-hasil itu benar atau salah  // benar
-hasil itu salah atau salah  // salah
-
-// NOT
-hasil itu tidak benar  // salah
-hasil itu tidak salah  // benar
-```
-
-### 4\. Operator Penugasan
-
-```python
-// Penugasan sederhana
-x itu 10
-
-// Penugasan gabungan
-x += 5   // x = x + 5
-x -= 3   // x = x - 3
-x *= 2   // x = x * 2
-x /= 4   // x = x / 4
-x %= 3   // x = x % 3
-x **= 2  // x = x ** 2
-```
-
-### 5\. Operator Keanggotaan
-
-```python
-// in
-hasil itu "a" dalam ["a", "b", "c"]  // benar
-hasil itu 5 dalam [1, 2, 3]          // salah
-
-// not in
-hasil itu "d" tidak dalam ["a", "b", "c"]  // benar
-```
-
-### 6\. Operator Bitwise
-
-```python
-// AND
-hasil itu 5 & 3  // 1
-
-// OR
-hasil itu 5 | 3  // 7
-
-// XOR
-hasil itu 5 ^ 3  // 6
-
-// NOT
-hasil itu ~5  // -6
-
-// Left shift
-hasil itu 5 << 1  // 10
-
-// Right shift
-hasil itu 5 >> 1  // 2
-```
-
-* * *
-
-## Alur Kontrol
-
-### 1\. Pernyataan If
-
-```python
-// If sederhana
-jika umur >= 18
-    tampilkan "Dewasa"
-selesai
-
-// If-else
-jika nilai >= 60
-    tampilkan "Lulus"
-lainnya
-    tampilkan "Tidak Lulus"
-selesai
-
-// If-elif-else
 jika nilai >= 90
     tampilkan "A"
-lainnya jika nilai >= 80
+lainnya jika nilai >= 75
     tampilkan "B"
-lainnya jika nilai >= 70
-    tampilkan "C"
 lainnya
-    tampilkan "D"
+    tampilkan "C"
 selesai
 ```
 
-### 2\. Operator Ternary
+Kata kunci `maka` boleh ditambahkan setelah kondisi, tetapi opsional:
 
-```python
-// If-else inline
-status itu "Lulus" jika nilai >= 60 lainnya "Tidak Lulus"
-
-// Dengan ekspresi
-max_value itu a jika a > b lainnya b
-
-// Catatan: Gunakan "lainnya", bukan "kalau tidak" untuk operator ternary
-// Sintaks: value_if_true if condition else value_if_false
-```
-
-### 3\. Pernyataan Switch/Case
-
-```python
-cocok nilai
-    kasus 1:
-        tampilkan "Satu"
-    kasus 2:
-        tampilkan "Dua"
-    kasus 3:
-        tampilkan "Tiga"
-    bawaan:
-        tampilkan "Lainnya"
+```text
+jika nilai > 60 maka
+    tampilkan "lulus"
 selesai
 ```
 
-* * *
+Bentuk `kalau tidak` setara dengan `lainnya`:
 
-## Perulangan
-
-### 1\. Perulangan For
-
-#### Perulangan For Berbasis Rentang
-
-```python
-// Perulangan dari 1 sampai 10
-untuk x dari 1 sampai 10
-    tampilkan x
-selesai
-
-// Perulangan dengan langkah
-untuk x dari 0 sampai 20 dengan langkah 2
-    tampilkan x
+```text
+jika aktif
+    tampilkan "aktif"
+kalau tidak
+    tampilkan "nonaktif"
 selesai
 ```
 
-#### Perulangan For Each
+> Jangan menulis `jika nilai > 60:` — titik dua setelah kondisi `jika` akan menghasilkan error parser.
 
-```python
-// Iterasi melalui list
-buah itu ["apel", "jeruk", "mangga"]
-untuk setiap item dari buah
-    tampilkan item
-selesai
+## 7. Perulangan
 
-// Iterasi melalui dictionary
-mahasiswa itu {"nama": "Budi", "umur": 25}
-untuk setiap key dari mahasiswa
-    tampilkan f"{key}: {mahasiswa[key]}"
+### `untuk ... dari ... sampai ...`
+
+Batas atas **inklusif**. Artinya `dari 1 sampai 3` menghasilkan `1, 2, 3`.
+
+```text
+untuk i dari 1 sampai 3:
+    tampilkan i
 selesai
 ```
 
-### 2\. Perulangan While
+Titik dua setelah `sampai` opsional.
 
-```python
-// Perulangan while sederhana
-counter itu 0
-selama counter < 5
-    tampilkan counter
-    counter += 1
-selesai
+### `untuk setiap ... dari ...`
 
-// While dengan kondisi
-input_valid itu salah
-selama tidak input_valid
-    nilai itu input("Masukkan angka: ")
-    jika nilai.isdigit()
-        input_valid itu benar
-    selesai
+Iterasi langsung atas koleksi. Titik dua **tidak** diperbolehkan pada bentuk ini.
+
+```text
+untuk setiap buah dari ["apel", "jeruk", "mangga"]
+    tampilkan buah
 selesai
 ```
 
-### 3\. Kontrol Perulangan
+### `untuk ... dalam ...`
 
-#### Break
+Bentuk alternatif untuk iterasi koleksi, titik dua opsional:
 
-```python
-// Keluar dari perulangan lebih awal
-untuk x dari 1 sampai 10
-    jika x == 5
-        berhenti
-    selesai
+```text
+untuk x dalam [10, 20, 30]:
     tampilkan x
 selesai
 ```
 
-#### Continue
+### `selama`
 
-```python
-// Lewati iterasi
-untuk x dari 1 sampai 10
-    jika x % 2 == 0
-        lanjut
+```text
+n itu 0
+selama n < 3:
+    tampilkan n
+    n += 1
+selesai
+```
+
+### `berhenti` dan `lanjut`
+
+```text
+untuk i dari 1 sampai 5:
+    jika i == 3
+        lanjut        // lewati iterasi ini
     selesai
-    tampilkan x  // Hanya angka ganjil
+    jika i == 4
+        berhenti      // hentikan perulangan
+    selesai
+    tampilkan i
 selesai
+// keluaran: 1, 2
 ```
 
-* * *
+> Kata kunci `lewati` dan `ulangi` dikenali lexer tetapi **tidak** diimplementasikan oleh parser. Gunakan `lanjut` dan `berhenti`.
 
-## Fungsi
+## 8. Fungsi
 
-### 1\. Deklarasi Fungsi
+### Deklarasi dengan tanda kurung
 
-```python
-// Fungsi sederhana
-fungsi sapa():
-    tampilkan "Hello!"
-selesai
+Fungsi dengan parameter di dalam tanda kurung **wajib** diakhiri titik dua setelah `)`.
 
-// Panggil fungsi
-sapa()
-```
-
-### 2\. Fungsi dengan Parameter
-
-```python
-// Fungsi dengan parameter
-fungsi sapa(nama):
-    tampilkan f"Hello, {nama}!"
-selesai
-
-// Panggil dengan argumen
-sapa("Budi")
-```
-
-### 3\. Fungsi dengan Nilai Pengembalian
-
-```python
-// Fungsi dengan pengembalian
+```text
 fungsi tambah(a, b):
     hasil a + b
 selesai
 
-// Gunakan nilai pengembalian
-total itu tambah(5, 3)
-tampilkan total  // 8
+tampilkan tambah(2, 3)   // 5
 ```
 
-### 4\. Fungsi dengan Parameter Default
+### Deklarasi tanpa tanda kurung
 
-```python
-// Parameter default
+Bentuk `dengan` tidak memerlukan titik dua:
+
+```text
+fungsi sapa dengan nama
+    tampilkan f"Halo {nama}"
+selesai
+
+sapa("Budi")
+```
+
+### Mengembalikan nilai
+
+```text
+fungsi faktorial(n):
+    jika n <= 1
+        hasil 1
+    selesai
+    hasil n * faktorial(n - 1)
+selesai
+```
+
+`hasil` dan `kembalikan` adalah sinonim.
+
+### Anotasi tipe
+
+```text
+fungsi kuadrat(x: int) -> int:
+    hasil x * x
+selesai
+```
+
+### Parameter default
+
+```text
 fungsi sapa(nama, sapaan="Halo"):
-    tampilkan f"{sapaan}, {nama}!"
+    hasil f"{sapaan}, {nama}"
 selesai
 
-// Panggil dengan default
-sapa("Budi")  // Output: Halo, Budi!
-
-// Panggil dengan kustom
-sapa("Budi", "Selamat pagi")  // Output: Selamat pagi, Budi!
+tampilkan sapa("Budi")           // Halo, Budi
+tampilkan sapa("Budi", "Hai")    // Hai, Budi
 ```
 
-### 5\. Fungsi Lambda
+### Lambda
 
-```python
-// Fungsi lambda
+Lambda dua parameter atau lebih memakai titik dua:
+
+```text
+kali itu lambda a, b: a * b
+tampilkan kali(3, 4)   // 12
+```
+
+Lambda satu parameter boleh memakai `dengan ... ->`:
+
+```text
 kuadrat itu lambda dengan x -> x * x
-
-// Gunakan lambda
-hasil itu kuadrat(5)  // 25
-
-// Lambda dengan beberapa parameter
-tambah itu lambda dengan a, b -> a + b
-total itu tambah(3, 4)  // 7
+tampilkan kuadrat(5)   // 25
 ```
 
-* * *
+> Bentuk `lambda dengan a, b -> ...` **tidak** valid. Untuk banyak parameter gunakan `lambda a, b: ...`.
 
-## Input/Output
+## 9. Kelas dan Objek
 
-### 1\. Output (Tampilkan)
+```text
+kelas Hewan:
+    konstruktor(nama):
+        diri.nama = nama
+    selesai
 
-```python
-// Tampilkan sederhana
-tampilkan "Hello, World!"
-
-// Tampilkan beberapa nilai
-tampilkan "Nama:", nama, "Umur:", umur
-
-// Tampilkan dengan f-string
-tampilkan f"Nama: {nama}, Umur: {umur}"
-
-// Tampilkan multi-baris dengan tanda kurung
-tampilkan(
-    "Ini adalah",
-    "pernyataan tampilkan",
-    "multi-baris"
-)
-```
-
-### 2\. Input
-
-```python
-// Dapatkan input pengguna
-nama itu input("Masukkan nama: ")
-
-// Konversi ke angka
-umur itu ke_angka(input("Masukkan umur: "))
-
-// Konversi ke integer
-nilai itu ke_bulat(input("Masukkan nilai: "))
-```
-
-### 3\. File I/O
-
-```python
-// Tulis ke file
-dengan buka("data.txt", "w") sebagai f
-    f.tulis("Hello, World!")
+    metode perkenalan():
+        hasil "Saya " + diri.nama
+    selesai
 selesai
 
-// Baca dari file
-dengan buka("data.txt", "r") sebagai f
-    content itu f.baca()
-    tampilkan content
+h itu Hewan("Budi")
+tampilkan h.perkenalan()   // Saya Budi
+tampilkan h.nama           // Budi
+```
+
+- `diri` adalah referensi ke instance (setara `self`/`ini`).
+- `konstruktor` dijalankan saat objek dibuat.
+- `metode` mendefinisikan method.
+
+### Pewarisan (`warisi`)
+
+Sintaks `warisi` dikenali parser dan disimpan pada kelas, tetapi **belum berfungsi saat runtime**. Metode dan atribut induk tidak diwariskan ke anak.
+
+```text
+kelas Kucing warisi Hewan:
+    konstruktor(nama):
+        diri.nama = nama
+    selesai
 selesai
 
-// Tambahkan ke file
-dengan buka("data.txt", "a") sebagai f
-    f.tulis("\nBaris baru")
+k itu Kucing("Tom")
+tampilkan k.nama          // Tom (atribut milik sendiri)
+tampilkan k.perkenalan()  // ERROR: Objek 'Kucing' tidak memiliki metode 'perkenalan'
+```
+
+Untuk saat ini, salin metode yang dibutuhkan ke kelas anak atau gunakan komposisi.
+
+## 10. Penanganan Error
+
+```text
+coba
+    hasil itu 10 / 0
+tangkap sebagai e
+    tampilkan f"Terjadi error: {e}"
+akhirnya
+    tampilkan "selesai"
 selesai
 ```
 
-* * *
+Bentuk penangkapan:
 
-## Import System (Versi Terbaru)
+| Sintaks | Arti |
+|---------|------|
+| `tangkap sebagai e` | Tangkap semua error, ikat ke `e` |
+| `tangkap Tipe sebagai e` | Tangkap error bertipe `Tipe`, ikat ke `e` |
+| `tangkap Tipe` | Tangkap error bertipe `Tipe` tanpa variabel |
 
-* * *
+Contoh menangkap tipe tertentu:
 
-### 1\. Sintaks Dasar Import
-
-#### Import Satu Item
-
-```python
-// Import fungsi tunggal
-dari math_utils impor jumlah
-
-// Gunakan fungsi yang diimpor
-hasil itu panggil jumlah dengan 10, 5
-tampilkan hasil  // Output: 15
-```
-
-#### Import Banyak Item
-
-```python
-// Import beberapa fungsi sekaligus
-dari math_utils impor jumlah, selisih, perkalian, pembagian
-
-// Gunakan semua fungsi
-a itu panggil jumlah dengan 10, 5      // 15
-b itu panggil selisih dengan 20, 8     // 12
-c itu panggil perkalian dengan 6, 7    // 42
-d itu panggil pembagian dengan 100, 4  // 25.0
-```
-
-#### Import dengan Alias
-
-```python
-// Beri nama lain untuk menghindari konflik
-dari math_utils impor jumlah sebagai add
-dari string_utils impor gabung sebagai join
-
-// Gunakan alias
-hasil_math itu panggil add dengan 5, 3
-hasil_string itu panggil join dengan "Hello", "World"
-```
-
-#### Import Biasa (Seluruh Module)
-
-```python
-// Import seluruh module
-impor math_utils sebagai math
-
-// Akses fungsi dengan dot notation
-hasil itu panggil math.jumlah dengan 10, 5
-```
-
-* * *
-
-### 2\. Import dari Nested Modules
-
-Anda dapat mengorganisir kode dalam folder dan mengimport dari struktur nested:
-
-```
-project/
-├── main.rmc
-├── Utils/
-│   ├── helpers.rmc
-│   └── validators.rmc
-└── Models/
-    └── user.rmc
-```
-
-**Utils/helpers.rmc:**
-
-```python
-buat fungsi format_currency dengan amount
-    hasil f"Rp {amount:,.0f}"
-selesai
-
-buat fungsi validate_email dengan email
-    hasil berisi(email, "@") dan berisi(email, ".")
+```text
+coba
+    x itu 1 / 0
+tangkap DivisionByZeroError sebagai e
+    tampilkan "Tidak bisa membagi nol"
 selesai
 ```
 
-**main.rmc:**
+> Perhatikan perbedaan: `tangkap sebagai e` menangkap **semua** error, sedangkan `tangkap e` berarti "tangkap error bertipe `e`".
 
-```python
-// Import dari nested modules
-dari Utils.helpers impor format_currency, validate_email
+## 11. `cocok` (switch)
 
-// Gunakan fungsi yang diimpor
-formatted itu panggil format_currency dengan 1000000
-is_valid itu panggil validate_email dengan "user@example.com"
+```text
+nilai itu 2
 
-tampilkan formatted    // Output: Rp 1,000,000
-tampilkan is_valid     // Output: true
-```
-
-* * *
-
-### 3\. Import Constants
-
-Anda juga bisa mengimport konstanta dan variabel:
-
-**constants.rmc:**
-
-```python
-// Konstanta aplikasi
-APP_NAME itu "MyApp"
-VERSION itu "1.0.0"
-MAX_USERS itu 100
-
-// Konstanta matematika
-PI itu 3.14159
-E itu 2.71828
-```
-
-**main.rmc:**
-
-```python
-// Import konstanta
-dari constants impor APP_NAME, VERSION, PI
-
-tampilkan f"{APP_NAME} v{VERSION}"  // Output: MyApp v1.0.0
-tampilkan f"PI = {PI}"              // Output: PI = 3.14159
-```
-
-* * *
-
-### 4\. Import Function yang Mengembalikan Object
-
-**user.rmc:**
-
-```python
-// Constructor function
-buat fungsi buat_User dengan nama, email
-    user itu {
-        "nama": nama,
-        "email": email,
-        "active": benar
-    }
-    hasil user
-selesai
-
-// Method function
-buat fungsi User_get_info dengan self
-    hasil f"{self[nama]} ({self[email]})"
+cocok nilai
+    kasus 1
+        tampilkan "satu"
+    kasus 2
+        tampilkan "dua"
+    bawaan
+        tampilkan "lainnya"
 selesai
 ```
 
-**main.rmc:**
+## 12. Struktur Data
 
-```python
-// Import constructor dan method
-dari user impor buat_User, User_get_info
+### List
 
-// Buat object dan gunakan method
-user itu panggil buat_User dengan "Alice", "alice@example.com"
-info itu panggil User_get_info dengan user
-
-tampilkan info  // Output: Alice (alice@example.com)
+```text
+angka itu [1, 2, 3, 4, 5]
+tampilkan angka[0]        // 1
+tampilkan angka[-1]       // 5
+angka[0] = 10
+tampilkan panjang(angka)  // 5
 ```
 
-#### Urutan Import yang Benar
+### Dict
 
-```python
-// 1. Import dari standard library (jika ada)
-// 2. Import dari third-party (jika ada)
-// 3. Import dari modul lokal
-dari Utils.helpers impor format_text
-dari Models.user impor buat_User
-dari Config.settings impor DEBUG
-
-// Kode Anda di sini
+```text
+orang itu {"nama": "Budi", "umur": 20}
+tampilkan orang["nama"]   // Budi
+orang["umur"] = 21
+tampilkan kunci(orang)    // dict_keys(['nama', 'umur'])
 ```
 
-#### Hindari Konflik Nama
+### Set
 
-```python
-// - Hindari: nama yang sama dengan builtin
-buat fungsi tambah dengan a, b  // tambah adalah builtin
-    hasil a + b
-selesai
-
-// - Gunakan: nama yang berbeda
-buat fungsi jumlah dengan a, b  // Nama yang unik
-    hasil a + b
-selesai
+```text
+unik itu {|1, 2, 2, 3|}
+tampilkan unik            // {1, 2, 3}
+tampilkan jenis(unik)     // set
 ```
 
-* * *
+### Tuple
 
-### 5\. Tips dan Trik
-
-#### Import Conditional
-
-```python
-jika DEBUG == benar
-    dari Debug.tools impor log_debug
-    panggil log_debug dengan "Mode debug aktif"
-selesai
+```text
+koordinat itu (10, 20)
+tampilkan koordinat[0]    // 10
 ```
 
-### 6\. Contoh Lengkap
+### Comprehension
 
-**math\_utils.rmc:**
+List comprehension memakai `untuk setiap`:
 
-```python
-// Fungsi matematika dasar
-buat fungsi jumlah dengan a, b
-    hasil a + b
-selesai
+```text
+kuadrat itu [i * i untuk setiap i dari [1, 2, 3, 4]]
+tampilkan kuadrat         // [1, 4, 9, 16]
 
-buat fungsi selisih dengan a, b
-    hasil a - b
-selesai
-
-buat fungsi perkalian dengan a, b
-    hasil a * b
-selesai
-
-// Konstanta
-PI itu 3.14159
-E itu 2.71828
+genap itu [i untuk setiap i dari [1, 2, 3, 4, 5, 6] jika i % 2 == 0]
+tampilkan genap           // [2, 4, 6]
 ```
 
-**string\_utils.rmc:**
+Dict comprehension:
 
-```python
-// Fungsi string helper
-buat fungsi format_currency dengan amount
-    hasil f"Rp {amount:,.0f}"
-selesai
-
-buat fungsi validate_email dengan email
-    hasil berisi(email, "@") dan berisi(email, ".")
-selesai
+```text
+peta itu {i: i * i untuk setiap i dari [1, 2, 3]}
+tampilkan peta            // {1: 1, 2: 4, 3: 9}
 ```
 
-**main.rmc:**
+## 13. Import
 
-```python
-// Import dari multiple modules
-dari math_utils impor jumlah, perkalian, PI
-dari string_utils impor format_currency, validate_email
+```text
+// Modul standard library RenzMcLang (path lengkap)
+impor renzmc.library.math
+dari renzmc.library.fileio impor baca_teks, tulis_teks
 
-// Gunakan fungsi yang diimpor
-hasil_math itu panggil jumlah dengan 10, 5
-hasil_string itu panggil format_currency dengan 1000000
-is_valid itu panggil validate_email dengan "user@example.com"
+// Modul Python standar
+impor os
+dari math impor sqrt
 
-tampilkan f"Math: {hasil_math}, Currency: {hasil_string}, Valid: {is_valid}"
-tampilkan f"PI = {PI}"
+// Integrasi Python eksplisit
+impor_python math
+tampilkan panggil_python math.sqrt(16)
 ```
 
-**Output:**
+> `impor math` mengimpor modul `math` milik **Python**, bukan `renzmc.library.math`. Untuk modul RenzMcLang, selalu gunakan path `renzmc.library.<nama>`.
 
-```
-Math: 15, Currency: Rp 1,000,000, Valid: true
-PI = 3.14159
-```
+## 14. Kata Kunci Terlarang
 
-### 1\. Wildcard Import (Import Semua Item)
+Nama variabel tidak boleh menggunakan kata kunci berikut:
 
-**Sintaks:** `dari module impor *`
-
-**Deskripsi:** Import semua item publik dari module.
-
-**Contoh:**
-
-```python
-// Import semua fungsi dari math_utils
-dari math_utils impor *
-
-// Sekarang Anda bisa gunakan semua fungsi
-hasil itu panggil jumlah dengan 10, 5
-tampilkan hasil  // Output: 15
-
-hasil2 itu panggil kali dengan 4, 6
-tampilkan hasil2  // Output: 24
+```text
+jika, kalau, maka, tidak, lainnya, kalau_tidak, selesai, akhir, selama,
+ulangi, kali, untuk, setiap, dari, sampai, lanjut, berhenti, lewati,
+coba, tangkap, akhirnya, cocok, kasus, bawaan, simpan, ke, dalam, itu,
+adalah, bukan, tampilkan, tunjukkan, tanya, buat, fungsi, dengan,
+parameter, panggil, jalankan, kembali, hasil, kembalikan, kelas, metode,
+konstruktor, warisi, gunakan, impor, impor_python, panggil_python, modul,
+paket, lambda, fungsi_cepat, async, asinkron, await, tunggu, yield,
+hasilkan, hasil_bertahap, hasil_dari, dekorator, properti, metode_statis,
+metode_kelas, sebagai, jenis_data, tipe, generator, dan, atau, benar,
+salah, self, ini, diri, rute, get, post, put, delete, api, endpoint,
+stream, aliran, emit, pancar, listen, dengar, map, peta, filter, saring,
+reduce, kurangi, error, kesalahan, some, none, kosong, simpan_cache,
+lazy, malas
 ```
 
-**Catatan:** Hanya item publik (tidak dimulai dengan `_`) yang akan diimport.
+Karena `kali`, `map`, `filter`, `reduce`, `get`, `post`, `error`, dan `none` termasuk kata kunci, jangan memakainya sebagai nama variabel. Gunakan nama seperti `kali_fn`, `peta_data`, `hasil_filter`, dan seterusnya.
 
-### 2\. Relative Import (Import Relatif)
+## 15. Catatan Kompatibilitas
 
-**Sintaks:** `dari .module impor item` atau `dari ..module impor item`
+Beberapa fitur yang tampak didukung oleh kata kunci ternyata belum berfungsi penuh pada versi 1.0.0:
 
-**Deskripsi:** Import berdasarkan lokasi file relatif terhadap file saat ini.
+| Fitur | Status |
+|-------|--------|
+| Pewarisan `warisi` | Di-parse, tidak berfungsi runtime |
+| Generator (`hasil_bertahap` di fungsi biasa) | Fungsi mengembalikan `None`; iterasi gagal |
+| `lewati` / `ulangi` | Kata kunci ada, tidak diimplementasikan |
+| Input (`tanya`) | Tidak diimplementasikan |
+| Set literal `{1,2,3}` | Tidak valid; gunakan `{|1,2,3|}` atau `set([...])` |
 
-**Contoh Struktur Folder:**
-
-```
-project/
-├── main.rmc
-├── Utils/
-│   ├── helpers.rmc
-│   └── validators.rmc
-└── Models/
-    └── user.rmc
-```
-
-**Contoh Relative Import:**
-
-```python
-// Di main.rmc
-dari Utils.helpers impor format_text    // Import dari folder Utils
-dari Models.user impor buat_User        // Import dari folder Models
-
-// Di Utils/validators.rmc
-dari .helpers impor format_text         // Import dari file di folder yang sama
-dari ..config impor settings            // Import dari parent folder
-```
-
-**Level Relative Import:**
-
--   `.` - Folder yang sama
--   `..` - Parent folder (satu level naik)
--   `...` - Grandparent folder (dua level naik)
-
-### 3\. Import dari Nested Modules
-
-**Contoh:**
-
-```python
-// Import dari modul dalam folder
-dari Utils.math.operations impor jumlah, kurang, kali
-
-// Import dengan alias
-dari Utils.string.formatters impor format_currency sebagai format
-```
-
-### 4\. Import Constants dan Variabel
-
-**Contoh:**
-
-```python
-// constants.rmc
-PI itu 3.14159
-E itu 2.71828
-MAX_USERS itu 100
-
-// main.rmc
-dari constants impor PI, E, MAX_USERS
-
-tampilkan f"PI = {PI}"              // Output: PI = 3.14159
-tampilkan f"Max users: {MAX_USERS}"  // Output: Max users: 100
-```
-
-### 5\. Import Function yang Mengembalikan Object
-
-**Contoh:**
-
-```python
-// user.rmc
-buat fungsi buat_User dengan nama, email
-    user itu {
-        "nama": nama,
-        "email": email
-    }
-    hasil user
-selesai
-
-// main.rmc
-dari user impor buat_User
-
-user_baru itu panggil buat_User dengan "Alice", "alice@example.com"
-tampilkan user_baru
-```
-
-### 6\. Import dengan Python Integration
-
-**Contoh:**
-
-```python
-// Import library Python
-impor_python "requests"
-impor_python "json"
-
-// Gunakan library Python
-response itu panggil_python requests.get("https://api.example.com/data")
-data itu panggil_python json.loads(response.text)
-tampilkan data
-```
-
-### 7\. Best Practices untuk Import
-
-**Urutan yang Benar:**
-
-```python
-// 1. Import dari standard library
-// 2. Import dari third-party
-// 3. Import dari modul lokal
-dari Utils.helpers impor format_text
-dari Models.user impor buat_User
-dari Config.settings impor DEBUG
-```
-
-**Hindari Konflik Nama:**
-
-```python
-// - Hindari: nama yang sama dengan builtin
-dari math impor tambah  // 'tambah' adalah builtin
-
-// - Gunakan: nama yang unik
-dari math impor jumlah  // Nama yang berbeda
-```
-
-* * *
-
-## Dukungan Multi-baris
-
-RenzMcLang mendukung sintaks multi-baris untuk keterbacaan kode yang lebih baik, terutama ketika berurusan dengan pemanggilan fungsi yang panjang atau struktur data yang kompleks.
-
-### 1\. Pemanggilan Fungsi Multi-baris
-
-```python
-// Pemanggilan fungsi dapat mencakup beberapa baris
-text itu "hello world"
-hasil itu text.replace(
-    "world",
-    "python"
-)
-
-// Integrasi Python dengan multi-baris
-impor_python "builtins"
-hasil2 itu panggil_python builtins.str(
-    "hello world"
-)
-```
-
-### 2\. Pernyataan Tampilkan Multi-baris
-
-```python
-// Tampilkan dengan tanda kurung untuk multi-baris
-tampilkan(
-    "Baris 1",
-    "Baris 2",
-    "Baris 3"
-)
-```
-
-### 3\. Struktur Data Multi-baris
-
-```python
-// List multi-baris
-items itu [
-    "item1",
-    "item2",
-    "item3",
-    "item4"
-]
-
-// Dictionary multi-baris
-person itu {
-    "name": "John",
-    "age": 30,
-    "city": "Jakarta",
-    "email": "john@example.com"
-}
-
-// Set multi-baris
-numbers itu {
-    1,
-    2,
-    3,
-    4,
-    5
-}
-```
-
-### 4\. Variasi Klausa Else
-
-```python
-// Kedua sintaks didukung
-jika nilai >= 60
-    tampilkan "Lulus"
-lainnya  // Menggunakan garis bawah
-    tampilkan "Tidak Lulus"
-selesai
-
-// Atau menggunakan dua kata
-jika nilai >= 60
-    tampilkan "Lulus"
-kalau tidak  // Menggunakan spasi
-    tampilkan "Tidak Lulus"
-selesai
-```
-
-### 5\. Praktik Terbaik untuk Multi-baris
-
-```python
-// - Baik - Jelas dan mudah dibaca
-hasil itu text.format(
-    title="Document",
-    content="Content here",
-    author="John Doe"
-)
-
-// - Baik - Indentasi konsisten
-data itu {
-    "user": {
-        "name": "John",
-        "email": "john@example.com"
-    },
-    "settings": {
-        "theme": "dark",
-        "language": "id"
-    }
-}
-
-// - Buruk - Pemformatan tidak konsisten
-hasil itu text.format(title="Document",
-content="Content",author="John")
-```
-
-* * *
-
-## Praktik Terbaik
-
-### 1\. Konvensi Penamaan
-
-```python
-// - Baik
-nama_lengkap itu "Budi Santoso"
-total_harga itu 100000
-is_valid itu benar
-
-// - Buruk
-n itu "Budi"
-x itu 100000
-flag itu benar
-```
-
-### 2\. Organisasi Kode
-
-```python
-// - Baik - Jelas dan terorganisir
-fungsi hitung_total(harga, pajak):
-    subtotal itu harga
-    pajak_amount itu harga * pajak
-    total itu subtotal + pajak_amount
-    hasil total
-selesai
-
-// - Buruk - Tidak jelas
-fungsi h(x, y):
-    hasil x + x * y
-selesai
-```
-
-### 3\. Komentar
-
-```python
-// - Baik - Komentar yang membantu
-// Hitung total harga dengan pajak 10%
-total itu harga * 1.1
-
-// - Buruk - Komentar yang jelas
-// Tambah 1 ke x
-x itu x + 1
-```
-
-* * *
+Lihat [advanced-features.md](advanced-features.md) untuk pembahasan lengkap dan workaround.
 
 ## Langkah Selanjutnya
 
-Setelah mempelajari dasar-dasar:
-
-1.  **Fitur Lanjutan:** Pelajari [Fitur Lanjutan](advanced-features.md)
-2.  **Fungsi Bawaan:** Jelajahi [Fungsi Bawaan](builtin-functions.md)
-3.  **Contoh:** Coba [Contoh](examples.md)
-4.  **Integrasi Python:** Lihat [Integrasi Python](python-integration.md)
-
-* * *
-
-**Selamat Coding!**
+- [Sistem Tipe](type-system.md)
+- [Fitur Lanjutan](advanced-features.md)
+- [Referensi Cepat](quick-reference.md)
+- [Fungsi Bawaan](builtin_functions/)
+- [Standard Library](standard_library/)

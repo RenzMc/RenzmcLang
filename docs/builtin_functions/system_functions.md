@@ -1,448 +1,152 @@
-# Fungsi Sistem Built-in
+# Fungsi Sistem, Pustaka, dan Cache
 
-Dokumen ini mencakup semua fungsi sistem built-in yang tersedia di RenzMcLang. Fungsi-fungsi ini menyediakan operasi tingkat sistem, penanganan file, operasi waktu, dan kemampuan eksekusi perintah.
+Halaman ini mendokumentasikan *builtin* tingkat sistem yang selalu tersedia: pengelolaan pustaka standar, modul `.rmc`, mode aman, cache, dan instalasi paket Python.
 
-## Fungsi Sistem Inti
+> **Catatan:** Operasi berkas (baca/tulis), operasi sistem operasi (environment, direktori, proses), tanggal/waktu, dan penundaan (`sleep`) **tidak** berada di *builtin* inti. Semua itu tersedia melalui pustaka standar:
+> - Berkas → [fileio](../standard_library/fileio.md)
+> - OS & proses → [os](../standard_library/os.md)
+> - Tanggal & waktu → [datetime](../standard_library/datetime.md)
 
-### waktu()
+---
 
-Mengembalikan timestamp Unix saat ini.
+## Pengelolaan Pustaka Standar
 
-**Sintaks:**
-```python
-waktu()
+RenzMcLang memiliki 17 pustaka standar di bawah `renzmc.library.*`. Fungsi berikut membantu menelusurinya.
+
+| Fungsi | Deskripsi |
+|--------|-----------|
+| `daftar_library()` | List nama semua pustaka standar |
+| `info_library(nama)` | Info detail sebuah pustaka (fungsi, kelas, konstanta) |
+| `impor_library(nama, fungsi=None)` | Impor pustaka atau fungsi tertentu |
+| `dapatkan_library()` | Daftar pustaka yang sudah dimuat |
+| `impor_stdlib(nama, fungsi=None)` | Alias `impor_library` |
+
+```rmc
+tampilkan daftar_library()
+# ['base64', 'collections', 'datetime', 'fileio', 'hashlib', 'http',
+#  'itertools', 'json', 'math', 'os', 'pathlib', 'random', 're',
+#  'statistics', 'string', 'urllib', 'uuid']
+
+tampilkan info_library("math")
 ```
 
-**Mengembalikan:**
-- Float: Timestamp Unix saat ini dalam detik
+Cara yang lebih umum untuk memakai pustaka standar adalah sintaks `impor`/`dari`:
 
-**Contoh:**
-```python
-// Dapatkan timestamp saat ini
-timestamp it waktu()
-tampilkan timestamp         // Output: 1703123456.789 (contoh)
-
-// Gunakan untuk operasi timing
-start it waktu()
-// Lakukan beberapa pekerjaan
-end it waktu()
-elapsed it end - start
-tampilkan f"Waktu yang berlalu: {elapsed} detik"
+```rmc
+dari renzmc.library.math impor akar
+tampilkan akar(25)   # 5.0
 ```
 
 ---
 
-### tidur()
+## Pengelolaan Modul RenzMcLang (.rmc)
 
-Menjeda eksekusi untuk jumlah detik tertentu.
+Fungsi untuk mengimpor berkas `.rmc` lain sebagai modul.
 
-**Sintaks:**
-```python
-tidur(detik)
+| Fungsi | Deskripsi |
+|--------|-----------|
+| `impor_renzmc(nama, alias=None)` | Impor modul `.rmc` |
+| `impor_dari_renzmc(nama, *item)` | Impor item tertentu dari modul `.rmc` |
+| `impor_semua_dari_renzmc(nama)` | Impor semua item dari modul `.rmc` |
+| `muat_ulang_modul(nama)` | Muat ulang modul |
+| `daftar_modul_renzmc()` | List modul `.rmc` yang tersedia |
+| `info_modul_renzmc(nama)` | Info sebuah modul |
+| `tambah_jalur_modul(path)` | Tambah direktori ke jalur pencarian modul |
+
+```rmc
+# Misalkan ada berkas util.rmc dengan fungsi sapa()
+impor_renzmc("util")
+tampilkan util.sapa("Budi")
 ```
 
-**Parameter:**
-- `detik` (number): Jumlah detik untuk menjeda
+Bentuk deklaratif juga didukung:
 
-**Contoh:**
-```python
-// Jeda 2 detik
-tampilkan "Memulai..."
-tidur(2)
-tampilkan "Selesai!"
-
-// Jeda setengah detik
-tidur(0.5)
-
-// Jeda dengan feedback pengguna
-tampilkan "Memproses data..."
-tidur(1)
-tampilkan "Data diproses!"
-```
-
----
-
-### tanggal()
-
-Mengembalikan tanggal dan waktu saat ini sebagai string yang diformat.
-
-**Sintaks:**
-```python
-tanggal()
-```
-
-**Mengembalikan:**
-- String: Tanggal dan waktu saat ini dalam format "YYYY-MM-DD HH:MM:SS"
-
-**Contoh:**
-```python
-// Dapatkan tanggal dan waktu saat ini
-sekarang it tanggal()
-tampilkan sekarang           // Output: "2024-01-15 14:30:25"
-
-// Gunakan dalam logging
-log_message it f"[{tanggal()}] Aplikasi dimulai"
-tampilkan log_message
+```rmc
+# Misalkan ada berkas util.rmc di direktori kerja
+impor util
+dari util impor sapa
 ```
 
 ---
 
-### buat_uuid()
+## Mode Aman (Safe Mode)
 
-Menghasilkan UUID yang unik (Universally Unique Identifier).
+Mode aman membatasi operasi berisiko (misalnya eksekusi perintah sistem). Secara default aktif.
 
-**Sintaks:**
-```python
-buat_uuid()
+| Fungsi | Deskripsi |
+|--------|-----------|
+| `atur_mode_aman(aktif)` | Aktif/nonaktifkan mode aman |
+| `cek_mode_aman()` | Cek status mode aman |
+
+```rmc
+tampilkan cek_mode_aman()   # benar
+atur_mode_aman(salah)
+tampilkan cek_mode_aman()   # salah
 ```
 
-**Mengembalikan:**
-- String: String UUID dalam format standar
-
-**Contoh:**
-```python
-// Hasilkan identifier unik
-session_id it buat_uuid()
-tampilkan session_id         // Output: "550e8400-e29b-41d4-a716-446655440000"
-
-// Gunakan untuk filename unik
-filename it f"data_{buat_uuid()}.json"
-tampilkan filename          // Output: "data_550e8400-e29b-41d4-a716-446655440000.json"
-
-// Gunakan untuk ID transaksi
-transaction_id it buat_uuid()
-tampilkan f"ID Transaksi: {transaction_id}"
-```
-
-## Operasi File
-
-### buka() / open_file()
-
-Membuka file untuk operasi membaca atau menulis.
-
-**Sintaks:**
-```python
-buka(nama_file, mode)
-open_file(nama_file, mode)
-```
-
-**Parameter:**
-- `nama_file` (string): Path ke file
-- `mode` (string, opsional): Mode buka file (default: "r")
-  - "r": Mode baca (default)
-  - "w": Mode tulis (menimpa file yang ada)
-  - "a": Mode tambah
-  - "r+": Mode baca dan tulis
-  - "w+": Mode tulis dan baca
-  - "a+": Mode tambah dan baca
-
-**Mengembalikan:**
-- File object: Handle file untuk operasi
-
-**Contoh:**
-```python
-// Baca dari file
-file it buka("data.txt")
-content it file.baca()
-file.tutup()
-tampilkan content
-
-// Tulis ke file
-file it buka("output.txt", "w")
-file.tulis("Hello, World!")
-file.tutup()
-
-// Tambah ke file
-file it buka("log.txt", "a")
-file.tulis(f"[{tanggal()}] Entri baru\n")
-file.tutup()
-
-// Menggunakan alias Inggris
-file it open_file("config.json", "r")
-config_data it file.baca()
-file.tutup()
-
-// Gaya context manager (jika didukung)
-dengan buka("data.txt") sebagai file
-    content it file.baca()
-    tampilkan content
-selesai
-```
-
-## Fungsi Eksekusi Perintah
-
-### jalankan_perintah()
-
-Menjalankan perintah sistem dengan kontrol keamanan.
-
-**Sintaks:**
-```python
-jalankan_perintah(perintah, shell, capture_output)
-```
-
-**Parameter:**
-- `perintah` (string): Perintah untuk dieksekusi
-- `shell` (boolean, opsional): Gunakan shell untuk eksekusi (default: benar)
-- `capture_output` (boolean, opsional): Tangkap output perintah (default: benar)
-
-**Mengembalikan:**
-- Dict: Hasil berisi:
-  - "stdout": Output standar
-  - "stderr": Error standar
-  - "returncode": Kode keluar
-
-**Contoh:**
-```python
-// Jalankan perintah aman
-result it jalankan_perintah("ls -la")
-tampilkan result["stdout"]
-
-// Periksa hasil perintah
-result it jalankan_perintah("echo 'Hello World'")
-tampilkan result["stdout"]    // Output: "Hello World\n"
-tampilkan result["returncode"] // Output: 0
-
-// Tangani error perintah
-result it jalankan_perintah("cat nonexistent.txt")
-tampilkan result["stderr"]    // Pesan error
-tampilkan result["returncode"] // Kode keluar bukan nol
-
-// Jalankan perintah dengan shell kustom
-result it jalankan_perintah("python --version", shell=benar)
-tampilkan result["stdout"]    // Info versi Python
-```
-
-## Fungsi Keamanan
-
-### atur_sandbox()
-
-Mengaktifkan atau menonaktifkan mode sandbox untuk eksekusi perintah.
-
-**Sintaks:**
-```python
-atur_sandbox(diaktifkan)
-```
-
-**Parameter:**
-- `diaktifkan` (boolean, opsional): Aktifkan sandbox (default: benar)
-
-**Mengembalikan:**
-- Boolean: Status sandbox saat ini
-
-**Contoh:**
-```python
-// Aktifkan sandbox
-status it atur_sandbox(benar)
-tampilkan status            // Output: benar
-
-// Nonaktifkan sandbox
-status it atur_sandbox(salah)
-tampilkan status            // Output: salah
-
-// Periksa status saat ini
-is_sandboxed it atur_sandbox()
-tampilkan f"Sandbox diaktifkan: {is_sandboxed}"
-```
+> Nonaktifkan mode aman hanya jika Anda benar-benar memahami risikonya.
 
 ---
 
-### tambah_perintah_aman()
+## Cache
 
-Menambahkan perintah ke daftar perintah aman.
+RenzMcLang menyimpan hasil evaluasi (AST/inline cache) untuk mempercepat eksekusi berulang.
 
-**Sintaks:**
-```python
-tambah_perintah_aman(perintah)
+| Fungsi | Deskripsi |
+|--------|-----------|
+| `info_cache()` | Statistik cache AST |
+| `bersihkan_cache()` | Bersihkan cache AST |
+| `info_cache_inline()` | Statistik inline cache |
+| `reset_cache_inline()` | Reset statistik inline cache |
+| `bersihkan_cache_inline()` | Bersihkan isi inline cache |
+| `aktifkan_cache_inline()` | Aktifkan inline cache |
+| `nonaktifkan_cache_inline()` | Nonaktifkan inline cache |
+
+```rmc
+tampilkan info_cache_inline()
+# {'hits': 0, 'misses': 4, 'total_lookups': 4, ...}
+
+bersihkan_cache()
+tampilkan info_cache()
 ```
 
-**Parameter:**
-- `perintah` (string): Perintah untuk ditambahkan ke daftar aman
-
-**Mengembalikan:**
-- Boolean: True jika berhasil ditambahkan
-
-**Contoh:**
-```python
-// Tambah perintah aman kustom
-tambah_perintah_aman("python")
-tambah_perintah_aman("node")
-tambah_perintah_aman("npm")
-
-// Sekarang perintah ini dapat dieksekusi dalam mode sandbox
-atur_sandbox(benar)
-result it jalankan_perintah("python --version")
-tampilkan result["stdout"]
-```
+Cache juga bisa dikendalikan dari CLI dengan opsi `--no-cache` dan `--hapuscache`.
 
 ---
 
-### hapus_perintah_aman()
+## Instalasi Paket Python
 
-Menghapus perintah dari daftar perintah aman.
+| Fungsi | Deskripsi |
+|--------|-----------|
+| `instal_paket_python(nama)` | Pasang paket Python via `pip` |
 
-**Sintaks:**
-```python
-hapus_perintah_aman(perintah)
+```rmc
+instal_paket_python("requests")
 ```
 
-**Parameter:**
-- `perintah` (string): Perintah untuk dihapus dari daftar aman
+> Membutuhkan `pip` dan koneksi internet. Untuk penggunaan paket Python, lihat [python-integration.md](python_integration.md).
 
-**Mengembalikan:**
-- Boolean: True jika berhasil dihapus, False jika tidak ditemukan
+---
 
-**Contoh:**
-```python
-// Hapus perintah dari daftar aman
-success it hapus_perintah_aman("python")
-tampilkan success            // Output: benar
+## Eksekusi dan Bantuan Python
 
-// Coba hapus perintah yang tidak ada
-success it hapus_perintah_aman("nonexistent")
-tampilkan success            // Output: salah
+| Fungsi | Deskripsi |
+|--------|-----------|
+| `jalankan_python(kode)` | Jalankan kode Python sebagai teks |
+| `bantuan_python(obj)` | Tampilkan dokumentasi objek Python |
+
+```rmc
+jalankan_python("print('Halo dari Python')")
+bantuan_python("math")
 ```
 
-## Operasi Informasi Sistem
+Detail lengkap ada di [python_integration.md](python_integration.md).
 
-### Daftar Perintah Aman
+---
 
-Secara default, perintah berikut aman untuk dieksekusi dalam mode sandbox:
-- `ls` - Tampilkan konten direktori
-- `cat` - Tampilkan konten file
-- `echo` - Tampilkan pesan
-- `pwd` - Cetak direktori kerja
-- `date` - Tampilkan tanggal dan waktu
-- `whoami` - Tampilkan pengguna saat ini
-- `uname` - Tampilkan informasi sistem
-- `grep` - Cari pola teks
-- `find` - Cari file
-- `wc` - Hitung kata
-- `head` - Tampilkan baris pertama
-- `tail` - Tampilkan baris terakhir
-- `sort` - Urutkan baris
-- `uniq` - Hapus baris duplikat
+## Lihat Juga
 
-## Contoh Penggunaan Lanjutan
-
-### Pipeline Pemrosesan File
-
-```python
-// Proses multiple file dengan timing
-start_time it waktu()
-
-files it ["data1.txt", "data2.txt", "data3.txt"]
-results it []
-
-untuk setiap filename dari files
-    tampilkan f"Memproses {filename}..."
-    
-    file it buka(filename, "r")
-    content it file.baca()
-    file.tutup()
-    
-    // Proses konten
-    processed it huruf_besar(content)
-    results.append(processed)
-    
-    tidur(0.1)  // Jeda singkat
-selesai
-
-end_time it waktu()
-elapsed it end_time - start_time
-
-tampilkan f"Diproses {panjang(files)} file dalam {elapsed} detik"
-```
-
-### Monitoring Sistem
-
-```python
-// Buat fungsi monitoring sistem
-fungsi monitor_system():
-    timestamp it waktu()
-    date_str it tanggal()
-    session_id it buat_uuid()
-    
-    tampilkan f"=== Monitor Sistem ==="
-    tampilkan f"Waktu: {date_str}"
-    tampilkan f"Timestamp: {timestamp}"
-    tampilkan f"Sesi: {session_id}"
-    
-    // Dapatkan info sistem
-    hasil whoami it jalankan_perintah("whoami")
-    tampilkan f"Pengguna: {hasil['stdout'].strip()}"
-    
-    hasil uname it jalankan_perintah("uname -a")
-    tampilkan f"Sistem: {hasil['stdout'].strip()}"
-selesai
-
-// Jalankan monitoring
-monitor_system()
-```
-
-### Operasi File Aman
-
-```python
-// Backup file aman dengan UUID
-fungsi backup_file(filepath):
-    // Validasi file ada
-    coba
-        original it buka(filepath, "r")
-        content it original.baca()
-        original.tutup()
-    except
-        tampilkan "Error: File tidak ditemukan atau tidak dapat dibaca"
-        hasil salah
-    selesai
-    
-    // Buat backup dengan UUID
-    backup_name it f"backup_{buat_uuid()}_{filepath}"
-    backup it buka(backup_name, "w")
-    backup.tulis(content)
-    backup.tutup()
-    
-    tampilkan f"Backup dibuat: {backup_name}"
-    hasil benar
-selesai
-
-// Penggunaan
-backup_file("important.txt")
-```
-
-## Pertimbangan Keamanan
-
-1. **Mode Sandbox**: Selalu aktifkan mode sandbox untuk kode tidak tepercaya
-2. **Validasi Perintah**: Hanya eksekusi perintah dari daftar aman
-3. **Izin File**: Pastikan izin file yang benar sebelum operasi
-4. **Perlindungan Timeout**: Perintah memiliki timeout 30 detik built-in
-5. **Validasi Input**: Validasi path file dan input perintah
-
-## Penanganan Error
-
-```python
-// Eksekusi perintah aman dengan penanganan error
-fungsi safe_execute(command):
-    coba
-        result it jalankan_perintah(command)
-        tampilkan "Perintah dieksekusi berhasil"
-        tampilkan f"Kode keluar: {result['returncode']}"
-        
-        jika result['returncode'] == 0
-            tampilkan "Output:"
-            tampilkan result['stdout']
-        lainnya
-            tampilkan "Output error:"
-            tampilkan result['stderr']
-        selesai
-        
-    except SecurityError sebagai e
-        tampilkan f"Error keamanan: {e.message}"
-    except TimeoutError
-        tampilkan "Perintah timeout"
-    except Exception sebagai e
-        tampilkan f"Error tak terduga: {e}"
-    selesai
-selesai
-
-// Penggunaan
-safe_execute("ls -la")
-```
+- [python_integration.md](python_integration.md) — integrasi Python
+- [standard_library/os.md](../standard_library/os.md) — operasi sistem operasi
+- [standard_library/fileio.md](../standard_library/fileio.md) — operasi berkas
+- [installation.md](../installation.md) — opsi CLI termasuk cache
